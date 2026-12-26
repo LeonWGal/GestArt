@@ -4,9 +4,10 @@ Item {
     property real radius:12
     property Item scene:null
     property real blurRadius:12
-    property real surfaceOpacity:app.settings.session_glass?(app.settings.session_panel_opacity||78)/100:.96
+    readonly property bool useGlass: Theme.glassEnabled && app.settings.session_glass
+    property real surfaceOpacity: useGlass ? (app.settings.session_panel_opacity || 78) / 100 : 1
     property bool captureEnabled:true
-    readonly property bool frosted:visible&&captureEnabled&&app.settings.session_glass&&app.settings.session_blur&&!app.softwareRenderer&&scene!==null&&width>0&&height>0
+    readonly property bool frosted:visible&&captureEnabled&&useGlass&&app.settings.session_blur&&!app.softwareRenderer&&scene!==null&&width>0&&height>0
     readonly property color surfaceColor:Qt.rgba(Theme.panel.r,Theme.panel.g,Theme.panel.b,surfaceOpacity)
     readonly property real pixelRatio:Screen.devicePixelRatio
     readonly property real kernelRadius:Math.min(64,Math.ceil(blurRadius*Math.max(1,pixelRatio)))

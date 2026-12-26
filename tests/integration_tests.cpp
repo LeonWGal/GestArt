@@ -165,12 +165,13 @@ private slots:
         auto p=loadPreferences(dir.path());QCOMPARE(p.value("theme_base").toString(),QString("black"));
         QCOMPARE(p.value("theme_accent").toString(),QString("purple"));QCOMPARE(p.value("theme_accent_group").toString(),QString("lobe"));QCOMPARE(p.value("schema").toInt(),2);
         QVERIFY(file.open(QIODevice::WriteOnly));file.write("{\"theme\":\"calcite\"}");file.close();
-        p=loadPreferences(dir.path());QCOMPARE(p.value("theme_base").toString(),QString("white"));QCOMPARE(p.value("theme_white_tone").toString(),QString("paper"));
+        p=loadPreferences(dir.path());QCOMPARE(p.value("theme_base").toString(),QString("white"));QCOMPARE(p.value("theme_white_tone").toString(),QString("charcoal"));
         p["theme_accent_group"]="lobe";p["theme_accent"]="blue";p["theme_black_tone"]="ink";normalizeTheme(p);
-        QCOMPARE(p.value("theme_base").toString(),QString("white"));QCOMPARE(p.value("theme_white_tone").toString(),QString("paper"));
+        QCOMPARE(p.value("theme_base").toString(),QString("white"));QCOMPARE(p.value("theme_white_tone").toString(),QString("charcoal"));
         QVERIFY(QColor(themePalette(p,false).value("accent").toString()).isValid());
         p["theme_base"]="bad";p["theme_black_tone"]="bad";p["theme_accent_group"]="bad";p["theme_accent"]="bad";normalizeTheme(p);
-        QCOMPARE(p.value("theme_base").toString(),QString("black"));QCOMPARE(p.value("theme_black_tone").toString(),QString("neutral"));
+        QCOMPARE(p.value("theme_base").toString(),QString("black"));QCOMPARE(p.value("theme_black_tone").toString(),QString("zinc"));
+        QCOMPARE(p.value("theme_accent").toString(),QString("lime"));
         QVERIFY(QColor(themePalette(p,true).value("accent").toString()).isValid());
     }
     void paletteContrast(){
@@ -178,7 +179,7 @@ private slots:
         auto ratio=[&](const QString& a,const QString& b){const double x=luminance(QColor(a)),y=luminance(QColor(b));return (std::max(x,y)+.05)/(std::min(x,y)+.05);};
         const auto catalog=themeCatalog();QCOMPARE(catalog.value("stones").toList().size(),12);QCOMPARE(catalog.value("lobe").toList().size(),12);
         for(const QString base:{QString("white"),QString("black")}){
-            const auto tones=catalog.value(base).toList();QCOMPARE(tones.size(),5);
+            const auto tones=catalog.value(base).toList();QCOMPARE(tones.size(),8);
             for(const auto& value:tones){const auto colors=value.toMap().value("colors").toMap();
                 for(const QString field:{QString("text"),QString("muted"),QString("subtle")})QVERIFY2(ratio(colors.value(field).toString(),colors.value("panel").toString())>=4.5,qPrintable(base+" "+field));
                 for(const QString group:{QString("lobe"),QString("stones")})for(const auto& color:catalog.value(group).toList())

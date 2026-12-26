@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.24)
-project(GestArtUltimate VERSION 1.8.5 LANGUAGES CXX)
+project(GestArtUltimate VERSION 2.0.0 LANGUAGES CXX)
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_AUTOMOC ON)
@@ -41,7 +41,8 @@ if(TARGET heif)
 endif()
 set_source_files_properties(qml/Theme.qml PROPERTIES QT_QML_SINGLETON_TYPE TRUE)
 qt_add_qml_module(GestArtUltimate URI GestArt VERSION 1.0
-  QML_FILES qml/OnlineSites.qml qml/WebStudio.qml qml/OnlineSourcesSheet.qml qml/Main.qml qml/MediaPreview.qml qml/Theme.qml qml/LobeButton.qml qml/LobeSwitch.qml qml/IconButton.qml
+  QML_FILES qml/GalTheme.js qml/GalGlass.qml qml/GalBackdrop.qml qml/SurfaceSheen.qml qml/GalSidebarBrand.qml qml/GalSettingsCard.qml qml/GalSwatchGrid.qml qml/GalThemeSwitch.qml qml/GalSwitchRow.qml
+  qml/OnlineSites.qml qml/WebStudio.qml qml/OnlineSourcesSheet.qml qml/Main.qml qml/MediaPreview.qml qml/Theme.qml qml/LobeButton.qml qml/LobeSwitch.qml qml/IconButton.qml
   qml/ArtIcon.qml qml/WindowGrip.qml qml/Sidebar.qml qml/Studio.qml qml/Library.qml qml/CollectionList.qml qml/CollectionsSheet.qml
   qml/SettingsSheet.qml qml/ThemePicker.qml qml/LobeMenu.qml qml/LobeMenuItem.qml qml/LobeComboBox.qml qml/LobeSegmented.qml qml/LobeSearch.qml qml/LobeNotice.qml qml/LobeEmpty.qml qml/LobeCheckBox.qml qml/History.qml qml/ValueField.qml
   qml/Home.qml qml/Practice.qml qml/PracticeCalendar.qml qml/MetricCard.qml qml/GoalCard.qml qml/WeekStrip.qml qml/CalendarGrid.qml qml/PracticeChart.qml qml/GlassPanel.qml qml/ImageGrid.qml qml/SessionResult.qml qml/SessionToolbar.qml qml/SessionPopover.qml qml/SessionSetup.qml qml/ActivityStrip.qml)

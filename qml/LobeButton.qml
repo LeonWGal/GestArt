@@ -13,18 +13,18 @@ Button {
     property bool quiet: false
     property bool danger: false
     property string iconName: ""
-    implicitHeight: 40
-    implicitWidth: text === "" ? 40 : Math.max(88, contentItem.implicitWidth + 32)
+    implicitHeight: Theme.controlHeight
+    implicitWidth: text === "" ? Theme.controlHeight : Math.max(88, contentItem.implicitWidth + 32)
     padding: 12; leftPadding: text === "" ? 11 : 16; rightPadding: text === "" ? 11 : 16
-    font.family: Theme.font; font.pixelSize: 14; font.weight: Font.Medium
+    font.family: Theme.font; font.pixelSize: Theme.typography.body; font.weight: Font.Medium
     hoverEnabled: true
     HoverHandler {enabled:control.enabled;cursorShape:Qt.PointingHandCursor}
     Accessible.name: text
     background: Rectangle {
-        radius: 10
+        radius: Theme.controlRadius
         color: control.primary ? Theme.primary : control.selected ? Theme.accentSoft : control.quiet ? "transparent" : Theme.raised
         border.width: control.visualFocus ? 2 : control.quiet || control.primary ? 0 : 1
-        border.color: control.visualFocus || control.selected ? Theme.accent : Theme.border
+        border.color: control.visualFocus ? (control.primary ? Theme.primaryText : Theme.accent) : control.selected ? Theme.accent : Theme.border
         opacity: control.enabled ? 1 : 0.45
         Rectangle {anchors.fill:parent;radius:parent.radius;color:control.primary?(Theme.primaryText.r>.5?"#000000":"#ffffff"):Theme.text;opacity:!control.enabled?0:control.down?.12:control.hovered?.06:0
             Behavior on opacity {NumberAnimation {duration:app.settings.reduce_motion?0:control.down?50:120;easing.type:Easing.OutCubic}}

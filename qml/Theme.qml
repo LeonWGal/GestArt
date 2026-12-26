@@ -1,7 +1,10 @@
 pragma Singleton
 import QtQuick
+import "GalTheme.js" as Gal
 QtObject {
+    readonly property var typography: Gal.typography
     readonly property bool dark: app.dark
+    readonly property bool glassEnabled: app.settings.interface_glass !== false
     readonly property var colors: app.themePalette
     readonly property color canvas: colors.canvas
     readonly property color panel: colors.panel
@@ -16,11 +19,14 @@ QtObject {
     readonly property color accent: colors.accent
     readonly property color accentText: colors.accentText
     readonly property color accentSoft: Qt.rgba(accent.r,accent.g,accent.b,dark?.14:.10)
+    readonly property color selected: Qt.tint(raised, Qt.rgba(primary.r, primary.g, primary.b, dark ? .20 : .24))
     readonly property color overlay: Qt.rgba(panel.r,panel.g,panel.b,0.96)
     readonly property color danger: dark ? "#ee9e9e" : "#a02d2d"
     readonly property int radius: 12
-    readonly property string font: "Geist"
-    readonly property string fontMono: "Geist Mono"
+    readonly property int controlRadius: 8
+    readonly property int controlHeight: 36
+    readonly property string font: Gal.interfaceFont()
+    readonly property string fontMono: Qt.platform.os === "windows" ? "Consolas" : "monospace"
     function t(text) { const language = i18n.language; return i18n.s(text); }
     function duration(ms) {const seconds=Math.max(0,Math.round((ms||0)/1000));if(seconds<60)return seconds+" "+t("sec");const minutes=Math.floor(seconds/60);if(minutes<60)return minutes+" "+t("min");return Math.floor(minutes/60)+" "+t("h")+(minutes%60?" "+minutes%60+" "+t("min"):"")}
     function dateLabel(iso,format) {if(!iso)return "";const parts=iso.split("-");return new Date(Number(parts[0]),Number(parts[1])-1,Number(parts[2]),12).toLocaleDateString(Qt.locale(i18n.language),format||"d MMM")}

@@ -15,6 +15,7 @@ own licenses:
 | Inter | SIL Open Font License 1.1 | https://github.com/rsms/inter |
 | Noto Sans Arabic | SIL Open Font License 1.1 | https://github.com/google/fonts/tree/main/ofl/notosansarabic |
 | Lucide icons | ISC, with inherited Feather portions under MIT | https://github.com/lucide-icons/lucide |
+| Tabler Outline icons | MIT, see `licenses/Tabler-Icons-MIT.txt` | https://github.com/tabler/tabler-icons |
 | Lobe UI visual guidance | Reference documentation; its React implementation is not included | https://ui.lobehub.com/skills.md |
 | Lobe UI color scales | MIT; selected official palette values | https://github.com/lobehub/lobe-ui/tree/master/src/color/colors |
 

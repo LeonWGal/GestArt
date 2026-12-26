@@ -1,292 +1,392 @@
 {
   "white": [
     {
-      "key": "neutral",
-      "label": "Pure white",
+      "key": "zinc",
+      "label": "Soft zinc",
+      "labelRu": "Мягкий цинк",
       "colors": {
-        "canvas": "#f2f2f2",
+        "canvas": "#f3f4f1",
         "panel": "#ffffff",
-        "raised": "#f6f6f6",
-        "hover": "#eaeaea",
-        "border": "#d8d8d8",
-        "text": "#222222",
-        "muted": "#606060",
-        "subtle": "#606060"
+        "raised": "#f8f9f5",
+        "hover": "#edf0e9",
+        "border": "#cfd6cc",
+        "text": "#222824",
+        "muted": "#49564c",
+        "subtle": "#526157"
       }
     },
     {
-      "key": "paper",
+      "key": "charcoal",
       "label": "Faded paper",
+      "labelRu": "Выцветшая бумага",
       "colors": {
-        "canvas": "#e9e4d8",
-        "panel": "#f5f0e5",
-        "raised": "#eee8dc",
-        "hover": "#e3dccd",
-        "border": "#cec4b3",
-        "text": "#343029",
-        "muted": "#696155",
-        "subtle": "#696155"
+        "canvas": "#f3eee4",
+        "panel": "#fff9f2",
+        "raised": "#f8f3e8",
+        "hover": "#edeadc",
+        "border": "#cfd0bf",
+        "text": "#222824",
+        "muted": "#49564c",
+        "subtle": "#526157"
       }
     },
     {
-      "key": "linen",
-      "label": "Linen",
+      "key": "graphite",
+      "label": "Matte chalk",
+      "labelRu": "Матовый мел",
       "colors": {
-        "canvas": "#ece5df",
-        "panel": "#faf4ee",
-        "raised": "#f0e8e1",
-        "hover": "#e7ddd4",
-        "border": "#d2c5bb",
-        "text": "#372f2a",
-        "muted": "#6a5f57",
-        "subtle": "#6a5f57"
+        "canvas": "#f1f1ef",
+        "panel": "#fdfcfd",
+        "raised": "#f6f6f3",
+        "hover": "#ebede7",
+        "border": "#cdd3ca",
+        "text": "#222824",
+        "muted": "#49564c",
+        "subtle": "#526157"
       }
     },
     {
-      "key": "pearl",
-      "label": "Pearl",
+      "key": "slate",
+      "label": "Cool alabaster",
+      "labelRu": "Холодный алебастр",
       "colors": {
-        "canvas": "#eae8ee",
-        "panel": "#faf8fc",
-        "raised": "#f0edf5",
-        "hover": "#e6e1ee",
-        "border": "#cdc6d9",
-        "text": "#332e3a",
-        "muted": "#665d70",
-        "subtle": "#665d70"
+        "canvas": "#eef3f7",
+        "panel": "#fafeff",
+        "raised": "#f3f8fb",
+        "hover": "#e8efef",
+        "border": "#cad5d2",
+        "text": "#222824",
+        "muted": "#49564c",
+        "subtle": "#526157"
       }
     },
     {
-      "key": "mist",
-      "label": "Morning mist",
+      "key": "basalt",
+      "label": "Light stone",
+      "labelRu": "Светлый камень",
       "colors": {
-        "canvas": "#e3e9e9",
-        "panel": "#f3f8f7",
-        "raised": "#eaf1ef",
-        "hover": "#dfe8e5",
-        "border": "#bdcec8",
-        "text": "#253733",
-        "muted": "#566d65",
-        "subtle": "#566d65"
+        "canvas": "#f0f1eb",
+        "panel": "#fcfcf9",
+        "raised": "#f5f6ef",
+        "hover": "#eaede3",
+        "border": "#ccd3c6",
+        "text": "#222824",
+        "muted": "#49564c",
+        "subtle": "#526157"
+      }
+    },
+    {
+      "key": "obsidian",
+      "label": "Porcelain",
+      "labelRu": "Фарфор",
+      "colors": {
+        "canvas": "#fbfaff",
+        "panel": "#ffffff",
+        "raised": "#ffffff",
+        "hover": "#f5f6f7",
+        "border": "#d7dcda",
+        "text": "#222824",
+        "muted": "#49564c",
+        "subtle": "#526157"
+      }
+    },
+    {
+      "key": "warm-stone",
+      "label": "Ivory",
+      "labelRu": "Слоновая кость",
+      "colors": {
+        "canvas": "#f7f1e7",
+        "panel": "#fffcf5",
+        "raised": "#fcf6eb",
+        "hover": "#f1eddf",
+        "border": "#d3d3c2",
+        "text": "#222824",
+        "muted": "#49564c",
+        "subtle": "#526157"
+      }
+    },
+    {
+      "key": "pure",
+      "label": "Pure white",
+      "labelRu": "Чистый белый",
+      "colors": {
+        "canvas": "#ffffff",
+        "panel": "#ffffff",
+        "raised": "#ffffff",
+        "hover": "#f9fbf7",
+        "border": "#dbe1da",
+        "text": "#222824",
+        "muted": "#49564c",
+        "subtle": "#526157"
       }
     }
   ],
   "black": [
     {
-      "key": "neutral",
-      "label": "Pure black",
+      "key": "zinc",
+      "label": "Zinc",
+      "labelRu": "Цинк",
       "colors": {
-        "canvas": "#101010",
-        "panel": "#181818",
-        "raised": "#242424",
-        "hover": "#303030",
-        "border": "#3c3c3c",
-        "text": "#eeeeee",
-        "muted": "#b1b1b1",
-        "subtle": "#959595"
+        "canvas": "#17191b",
+        "panel": "#222527",
+        "raised": "#2a2e30",
+        "hover": "#33383a",
+        "border": "#454b4d",
+        "text": "#f0f3f0",
+        "muted": "#c0c8c0",
+        "subtle": "#aeb8af"
+      }
+    },
+    {
+      "key": "charcoal",
+      "label": "Charcoal",
+      "labelRu": "Уголь",
+      "colors": {
+        "canvas": "#171717",
+        "panel": "#222323",
+        "raised": "#2a2c2c",
+        "hover": "#333636",
+        "border": "#454949",
+        "text": "#f0f3f0",
+        "muted": "#c0c8c0",
+        "subtle": "#aeb8af"
       }
     },
     {
       "key": "graphite",
       "label": "Graphite",
+      "labelRu": "Графит",
       "colors": {
-        "canvas": "#14171a",
-        "panel": "#1c2024",
-        "raised": "#282d32",
-        "hover": "#343b42",
-        "border": "#424a52",
-        "text": "#edf0f3",
-        "muted": "#b3bdc6",
-        "subtle": "#95a3af"
+        "canvas": "#202124",
+        "panel": "#2b2d30",
+        "raised": "#333639",
+        "hover": "#3c4043",
+        "border": "#4e5356",
+        "text": "#f0f3f0",
+        "muted": "#c0c8c0",
+        "subtle": "#aeb8af"
       }
     },
     {
-      "key": "ink",
-      "label": "Night ink",
+      "key": "slate",
+      "label": "Cool slate",
+      "labelRu": "Холодный сланец",
       "colors": {
-        "canvas": "#111620",
-        "panel": "#191f2b",
-        "raised": "#252d3b",
-        "hover": "#313b4c",
-        "border": "#3d4b60",
-        "text": "#eaf0fb",
-        "muted": "#b2bfd3",
-        "subtle": "#95a5c0"
+        "canvas": "#18222d",
+        "panel": "#232e39",
+        "raised": "#2b3742",
+        "hover": "#34414c",
+        "border": "#46545f",
+        "text": "#f0f3f0",
+        "muted": "#c0c8c0",
+        "subtle": "#aeb8af"
       }
     },
     {
-      "key": "plum",
-      "label": "Smoky plum",
+      "key": "basalt",
+      "label": "Basalt",
+      "labelRu": "Базальт",
       "colors": {
-        "canvas": "#19151c",
-        "panel": "#221d26",
-        "raised": "#302837",
-        "hover": "#3e3347",
-        "border": "#4e4059",
-        "text": "#f1eaf6",
-        "muted": "#c3b4ce",
-        "subtle": "#a895b7"
+        "canvas": "#20221f",
+        "panel": "#2b2e2b",
+        "raised": "#333734",
+        "hover": "#3c413e",
+        "border": "#4e5451",
+        "text": "#f0f3f0",
+        "muted": "#c0c8c0",
+        "subtle": "#aeb8af"
       }
     },
     {
-      "key": "coffee",
-      "label": "Coffee",
+      "key": "obsidian",
+      "label": "Obsidian",
+      "labelRu": "Обсидиан",
       "colors": {
-        "canvas": "#191613",
-        "panel": "#231f1b",
-        "raised": "#312a24",
-        "hover": "#40362e",
-        "border": "#524539",
-        "text": "#f2ece5",
-        "muted": "#c6b9aa",
-        "subtle": "#a89987"
+        "canvas": "#100f14",
+        "panel": "#1b1b20",
+        "raised": "#232429",
+        "hover": "#2c2e33",
+        "border": "#3e4146",
+        "text": "#f0f3f0",
+        "muted": "#c0c8c0",
+        "subtle": "#aeb8af"
+      }
+    },
+    {
+      "key": "warm-stone",
+      "label": "Warm stone",
+      "labelRu": "Тёплый камень",
+      "colors": {
+        "canvas": "#28221e",
+        "panel": "#332e2a",
+        "raised": "#3b3733",
+        "hover": "#44413d",
+        "border": "#565450",
+        "text": "#f0f3f0",
+        "muted": "#c0c8c0",
+        "subtle": "#aeb8af"
+      }
+    },
+    {
+      "key": "pure",
+      "label": "Pure black",
+      "labelRu": "Чистый чёрный",
+      "colors": {
+        "canvas": "#000000",
+        "panel": "#0b0c0c",
+        "raised": "#131515",
+        "hover": "#1c1f1f",
+        "border": "#2e3232",
+        "text": "#f0f3f0",
+        "muted": "#c0c8c0",
+        "subtle": "#aeb8af"
       }
     }
   ],
   "lobe": [
     {
       "key": "red",
-      "label": "Red",
-      "color": "#f4416c",
-      "white": "#780032",
-      "black": "#ffb0b7",
-      "ink": "#000000",
-      "whiteText": "#780032",
-      "whiteInk": "#ffffff",
-      "blackText": "#ffb0b7",
-      "blackInk": "#000000"
+      "label": "Lobe Red",
+      "color": "#f65f84",
+      "ink": "#161e15",
+      "white": "#f65f84",
+      "black": "#f55a7f",
+      "whiteText": "#b1445f",
+      "blackText": "#f88da7",
+      "whiteInk": "#161e15",
+      "blackInk": "#161e15"
     },
     {
       "key": "orange",
-      "label": "Orange",
-      "color": "#ff9927",
-      "white": "#684100",
-      "black": "#ff9927",
-      "ink": "#000000",
-      "whiteText": "#684100",
-      "whiteInk": "#ffffff",
-      "blackText": "#ff9927",
-      "blackInk": "#000000"
+      "label": "Lobe Orange",
+      "color": "#ffa94a",
+      "ink": "#161e15",
+      "white": "#ffa94a",
+      "black": "#ffa643",
+      "whiteText": "#8f5f29",
+      "blackText": "#ffa643",
+      "whiteInk": "#161e15",
+      "blackInk": "#161e15"
     },
     {
       "key": "gold",
-      "label": "Gold",
-      "color": "#ffb224",
-      "white": "#6a4900",
-      "black": "#ffb224",
-      "ink": "#000000",
-      "whiteText": "#6a4900",
-      "whiteInk": "#ffffff",
-      "blackText": "#ffb224",
-      "blackInk": "#000000"
+      "label": "Lobe Gold",
+      "color": "#ffbe47",
+      "ink": "#161e15",
+      "white": "#ffbe47",
+      "black": "#ffbc40",
+      "whiteText": "#856325",
+      "blackText": "#ffbc40",
+      "whiteInk": "#161e15",
+      "blackInk": "#161e15"
     },
     {
       "key": "yellow",
-      "label": "Yellow",
-      "color": "#ffef5c",
-      "white": "#584a00",
-      "black": "#ffef5c",
-      "ink": "#000000",
-      "whiteText": "#584a00",
-      "whiteInk": "#ffffff",
-      "blackText": "#ffef5c",
-      "blackInk": "#000000"
+      "label": "Lobe Yellow",
+      "color": "#fff276",
+      "ink": "#161e15",
+      "white": "#fff276",
+      "black": "#fff171",
+      "whiteText": "#706a34",
+      "blackText": "#fff171",
+      "whiteInk": "#161e15",
+      "blackInk": "#161e15"
     },
     {
       "key": "lime",
-      "label": "Lime",
-      "color": "#c4f042",
-      "white": "#374f00",
-      "black": "#c4f042",
-      "ink": "#000000",
-      "whiteText": "#374f00",
-      "whiteInk": "#ffffff",
-      "blackText": "#c4f042",
-      "blackInk": "#000000"
+      "label": "Lobe Lime",
+      "color": "#cdf260",
+      "ink": "#161e15",
+      "white": "#cdf260",
+      "black": "#ccf25b",
+      "whiteText": "#5e6f2c",
+      "blackText": "#ccf25b",
+      "whiteInk": "#161e15",
+      "blackInk": "#161e15"
     },
     {
       "key": "green",
-      "label": "Green",
-      "color": "#62c473",
-      "white": "#007944",
-      "black": "#62c473",
-      "ink": "#000000",
-      "whiteText": "#007944",
-      "whiteInk": "#ffffff",
-      "blackText": "#62c473",
-      "blackInk": "#000000"
+      "label": "Lobe Green",
+      "color": "#7bcd89",
+      "ink": "#161e15",
+      "white": "#7bcd89",
+      "black": "#76cc85",
+      "whiteText": "#45734d",
+      "blackText": "#76cc85",
+      "whiteInk": "#161e15",
+      "blackInk": "#161e15"
     },
     {
       "key": "cyan",
-      "label": "Cyan",
-      "color": "#95f3d9",
-      "white": "#005245",
-      "black": "#95f3d9",
-      "ink": "#000000",
-      "whiteText": "#005245",
-      "whiteInk": "#ffffff",
-      "blackText": "#95f3d9",
-      "blackInk": "#000000"
+      "label": "Lobe Cyan",
+      "color": "#a6f5df",
+      "ink": "#161e15",
+      "white": "#a6f5df",
+      "black": "#a3f5de",
+      "whiteText": "#4c7167",
+      "blackText": "#a3f5de",
+      "whiteInk": "#161e15",
+      "blackInk": "#161e15"
     },
     {
       "key": "blue",
-      "label": "Blue",
-      "color": "#60b1ff",
-      "white": "#003b79",
-      "black": "#60b1ff",
-      "ink": "#000000",
-      "whiteText": "#003b79",
-      "whiteInk": "#ffffff",
-      "blackText": "#60b1ff",
-      "blackInk": "#000000"
+      "label": "Lobe Blue",
+      "color": "#79bdff",
+      "ink": "#161e15",
+      "white": "#79bdff",
+      "black": "#75bbff",
+      "whiteText": "#456c91",
+      "blackText": "#75bbff",
+      "whiteInk": "#161e15",
+      "blackInk": "#161e15"
     },
     {
       "key": "geekblue",
-      "label": "Geek blue",
-      "color": "#0072f5",
-      "white": "#005ae0",
-      "black": "#9abeff",
-      "ink": "#000000",
-      "whiteText": "#005ae0",
-      "whiteInk": "#ffffff",
-      "blackText": "#9abeff",
-      "blackInk": "#000000"
+      "label": "Lobe Geek blue",
+      "color": "#2989f7",
+      "ink": "#161e15",
+      "white": "#2989f7",
+      "black": "#2184f6",
+      "whiteText": "#2069be",
+      "blackText": "#73b2f9",
+      "whiteInk": "#161e15",
+      "blackInk": "#161e15"
     },
     {
       "key": "purple",
-      "label": "Purple",
-      "color": "#bd54c6",
-      "white": "#892b8a",
-      "black": "#d590da",
-      "ink": "#000000",
-      "whiteText": "#892b8a",
-      "whiteInk": "#ffffff",
-      "blackText": "#d590da",
-      "blackInk": "#000000"
+      "label": "Lobe Purple",
+      "color": "#c86fcf",
+      "ink": "#161e15",
+      "white": "#c86fcf",
+      "black": "#c66acd",
+      "whiteText": "#925197",
+      "blackText": "#d797dc",
+      "whiteInk": "#161e15",
+      "blackInk": "#161e15"
     },
     {
       "key": "magenta",
-      "label": "Magenta",
-      "color": "#e34ba9",
-      "white": "#a32466",
-      "black": "#f38bcb",
-      "ink": "#000000",
-      "whiteText": "#a32466",
-      "whiteInk": "#ffffff",
-      "blackText": "#f38bcb",
-      "blackInk": "#000000"
+      "label": "Lobe Magenta",
+      "color": "#e768b7",
+      "ink": "#161e15",
+      "white": "#e768b7",
+      "black": "#e762b4",
+      "whiteText": "#a24980",
+      "blackText": "#ee8ec9",
+      "whiteInk": "#161e15",
+      "blackInk": "#161e15"
     },
     {
       "key": "volcano",
-      "label": "Volcano",
-      "color": "#ec5e41",
-      "white": "#a53716",
-      "black": "#ff9480",
-      "ink": "#000000",
-      "whiteText": "#a53716",
-      "whiteInk": "#ffffff",
-      "blackText": "#ff9480",
-      "blackInk": "#000000"
+      "label": "Lobe Volcano",
+      "color": "#ef785f",
+      "ink": "#161e15",
+      "white": "#ef785f",
+      "black": "#ee735a",
+      "whiteText": "#a35241",
+      "blackText": "#f29582",
+      "whiteInk": "#161e15",
+      "blackInk": "#161e15"
     }
   ],
   "stones": [
@@ -299,7 +399,7 @@
       "ink": "#000000",
       "whiteText": "#d01543",
       "whiteInk": "#ffffff",
-      "blackText": "#ff3864",
+      "blackText": "#ff5c7e",
       "blackInk": "#000000"
     },
     {
@@ -323,7 +423,7 @@
       "ink": "#000000",
       "whiteText": "#245de0",
       "whiteInk": "#ffffff",
-      "blackText": "#4a84ff",
+      "blackText": "#5d93ff",
       "blackInk": "#000000"
     },
     {
@@ -335,7 +435,7 @@
       "ink": "#000000",
       "whiteText": "#8341d5",
       "whiteInk": "#ffffff",
-      "blackText": "#ad6dff",
+      "blackText": "#b479ff",
       "blackInk": "#000000"
     },
     {
@@ -347,7 +447,7 @@
       "ink": "#000000",
       "whiteText": "#a62bc9",
       "whiteInk": "#ffffff",
-      "blackText": "#d051ee",
+      "blackText": "#d668f0",
       "blackInk": "#000000"
     },
     {
@@ -407,7 +507,7 @@
       "ink": "#ffffff",
       "whiteText": "#a8214b",
       "whiteInk": "#ffffff",
-      "blackText": "#f25779",
+      "blackText": "#f36685",
       "blackInk": "#000000"
     },
     {

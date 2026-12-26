@@ -1,4 +1,4 @@
-# GestArt Ultimate 1.8.5
+# GestArt Ultimate 2.0.0
 
 [English](README.md) · [Русский](README.ru.md)
 
@@ -52,16 +52,19 @@ Some translations are machine-generated. Missing translations appear in English.
 
 ## Screenshots
 
-The screenshots show the Russian interface and clothed Grafit references.
-You can change the interface language in the app.
+In 2.0.0, the undertone sets the background and glass color. The accent highlights buttons and the upper rim of panels. Open **Settings → Appearance** to turn off glass or adjust session opacity and blur.
+
+| Cool slate · Lime | Ivory · Blue |
+| --- | --- |
+| ![Controls over the reference · Cool slate · Lime](assets/screenshots/studio-en-dark.png) | ![Controls over the reference · Ivory · Blue](assets/screenshots/studio-en-light.png) |
+| ![Appearance settings · Cool slate · Lime](assets/screenshots/glass-en-dark.png) | ![Appearance settings · Ivory · Blue](assets/screenshots/glass-en-light.png) |
+
+### More features in version 1.8
 
 | Collections and previews | Image tools during a session |
 | --- | --- |
 | ![Collection library with four clothed reference previews](assets/screenshots/collections.jpg) | ![Reference session with black-and-white mode and a grid](assets/screenshots/session-tools.jpg) |
 
-| Practice calendar and daily goals | Themes and appearance settings |
-| --- | --- |
-| ![Practice totals, daily goal progress, and calendar](assets/screenshots/practice.jpg) | ![Light and dark modes, color accents, and theme previews](assets/screenshots/settings.jpg) |
 
 ## Changes since GestArt 0.9.8
 
@@ -69,7 +72,7 @@ Ultimate continues the drawing practice app. The timer, breaks, grid, image
 effects, and support for your own images remain part of each session.
 The main differences from version 0.9.8 are:
 
-| Feature | GestArt 0.9.8 | GestArt Ultimate 1.8.5 |
+| Feature | GestArt 0.9.8 | GestArt Ultimate 2.0.0 |
 | --- | --- | --- |
 | App foundation | Python and PyQt6 | C++20 and Qt Quick |
 | Reference sources | Local folders | Local folders and downloads from Quickposes, Proko, Pose Library, and SketchDaily |
@@ -83,7 +86,7 @@ strings appear in English.
 
 ## Download and start
 
-Prebuilt downloads are for **Windows 10 (1809+) / Windows 11 x64**:
+These **1.8.5** builds run on **Windows 10 (1809+) / Windows 11 x64**:
 
 | File | How to start |
 | --- | --- |

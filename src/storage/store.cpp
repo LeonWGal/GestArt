@@ -26,11 +26,11 @@ QVariantMap loadPreferences(const QString& dir) {
         {"show_timer",true},{"always_on_top",false},{"language","ru"},{"theme","dark"},
         {"grid_h_lines",2},{"grid_v_lines",2},{"timer_volume",50},{"timer_position","Center"},
         {"reduce_motion",false},{"recent_sources",QVariantList{}},{"source",QStringList{}},
-        {"theme_base","black"},{"theme_follow_system",false},{"theme_white_tone","neutral"},
-        {"theme_black_tone","neutral"},{"theme_accent_group","stones"},{"theme_accent","amber"},
+        {"theme_base","black"},{"theme_follow_system",false},{"theme_white_tone","zinc"},
+        {"theme_black_tone","zinc"},{"theme_accent_group","lobe"},{"theme_accent","lime"},
         {"collections",QVariantList{}},{"collections_initialized",false},{"hide_timer_on_leave",false},{"drag_when_pinned",true},
         {"daily_goal_minutes",15},{"daily_goal_studies",10},{"daily_goal_mode","time"},
-        {"session_glass",true},{"session_blur",true},{"session_panel_opacity",78},{"sidebar_compact",false}};
+        {"interface_glass",true},{"session_glass",true},{"session_blur",true},{"session_panel_opacity",78},{"sidebar_compact",false}};
     QFile f(dir + "/settings.json");
     if (!f.open(QIODevice::ReadOnly)) return defaults;
     const QJsonDocument document = QJsonDocument::fromJson(f.readAll());

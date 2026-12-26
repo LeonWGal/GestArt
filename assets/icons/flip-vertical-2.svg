@@ -1,3 +1,9 @@
+<!--
+tags: [flip-vertical, mirror, reflect, flip, symmetry, image-edit, transform, vertical]
+category: Design
+version: "1.0"
+unicode: "eaa8"
+-->
 <svg
   xmlns="http://www.w3.org/2000/svg"
   width="24"
@@ -9,10 +15,7 @@
   stroke-linecap="round"
   stroke-linejoin="round"
 >
-  <path d="m17 3-5 5-5-5h10" />
-  <path d="m17 21-5-5-5 5h10" />
-  <path d="M4 12H2" />
-  <path d="M10 12H8" />
-  <path d="M16 12h-2" />
-  <path d="M22 12h-2" />
+  <path d="M3 12l18 0" />
+  <path d="M7 16l10 0l-10 5l0 -5" />
+  <path d="M7 8l10 0l-10 -5l0 5" />
 </svg>

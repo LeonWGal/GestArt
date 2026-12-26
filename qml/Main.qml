@@ -16,7 +16,14 @@ ApplicationWindow {
 
     color: Theme.canvas
 
+    GalBackdrop {
+        id: galBackdrop
+        anchors.fill: parent; visible: !window.immersive && Theme.glassEnabled
+        canvas: Theme.canvas; accent: Theme.primary; dark: Theme.dark
+    }
+
     font.family: Theme.font
+    font.pixelSize: Theme.typography.body
 
     LayoutMirroring.enabled: i18n.rtl
 
@@ -55,10 +62,10 @@ ApplicationWindow {
         anchors.fill: parent; spacing: 0
 
         Sidebar {
-
+            backdrop: galBackdrop
             visible:!window.immersive&&window.sidebarVisible&&window.width>=720
 
-            allowToggle:window.width>=1000;compact: window.width < 1000 || window.sidebarCompact; Layout.preferredWidth: compact ? 64 : 224;
+            allowToggle:window.width>=1000;compact: window.width < 1000 || window.sidebarCompact; Layout.preferredWidth: compact ? 76 : 232;
 
             onToggleMode:app.setSidebarCompact(!window.sidebarCompact); Layout.fillHeight: true
 
@@ -70,11 +77,17 @@ ApplicationWindow {
 
             Layout.fillWidth: true; Layout.fillHeight: true
 
-            Layout.margins: 0
+            Layout.margins: window.immersive ? 0 : 8
 
-            color: Theme.panel; radius: 0
-
+            color: window.immersive ? Theme.panel : "transparent"; radius: window.immersive ? 0 : Theme.radius
             border.width: 0; clip: true
+            GalGlass {
+                anchors.fill: parent; visible: !window.immersive
+                radius: parent.radius; dark: Theme.dark; sourceScene: galBackdrop
+                glassEnabled: Theme.glassEnabled
+                tintColor: Theme.panel; accent: Theme.primary
+                opacityLevel: .87; fallbackOpacity: .94
+            }
 
             ColumnLayout {
 
@@ -94,15 +107,15 @@ ApplicationWindow {
 
                         ColumnLayout { spacing: 4; Layout.fillWidth: true
 
-                            Text {Layout.fillWidth:true;elide:Text.ElideRight;text:Theme.t(({home:"Home",studio:"Your drawing space",library:"Collections",practice:"Practice",history:"History",sites:"Online viewing"})[app.page]);color:Theme.text;font.pixelSize:window.width<520?14:18;font.weight:Font.DemiBold}
+                            Text {Layout.fillWidth:true;elide:Text.ElideRight;text:Theme.t(({home:"Home",studio:"Your drawing space",library:"Collections",practice:"Practice",history:"History",sites:"Online viewing"})[app.page]);color:Theme.text;font.family: Theme.font; font.pixelSize:window.width < 520 ? Theme.typography.body : Theme.typography.brand;font.weight:Font.DemiBold}
 
-                            Text {visible:window.height>=500;text:app.page==="sites"?Theme.t("Use each website with its own settings and timer inside GestArt."):app.page==="home"?Theme.dateLabel(app.practice.today,"dddd, d MMMM"):app.page==="practice"?Theme.t("Your progress, calendar and daily goal"):app.page==="history"?Theme.t("Your recent references"):app.currentSource!==""?app.currentSource:Theme.t("A little practice. A sharper eye.");color:Theme.muted;font.pixelSize:12;elide:Text.ElideMiddle;Layout.fillWidth:true}
+                            Text {visible:window.height>=500;text:app.page==="sites"?Theme.t("Use each website with its own settings and timer inside GestArt."):app.page==="home"?Theme.dateLabel(app.practice.today,"dddd, d MMMM"):app.page==="practice"?Theme.t("Your progress, calendar and daily goal"):app.page==="history"?Theme.t("Your recent references"):app.currentSource!==""?app.currentSource:Theme.t("A little practice. A sharper eye.");color:Theme.muted;font.family: Theme.font; font.pixelSize: Theme.typography.caption;elide:Text.ElideMiddle;Layout.fillWidth:true}
 
                         }
 
                         Rectangle { visible: app.scanning&&window.width>=600; radius: 8; color: Theme.raised; implicitWidth: scanRow.implicitWidth + 20; height: 32
 
-                            Row { id: scanRow; anchors.centerIn: parent; spacing: 8; Text { text: Theme.t("Scanning") + " · " + app.imageCount; color: Theme.muted; font.pixelSize: 12; anchors.verticalCenter: parent.verticalCenter } IconButton { iconName: "x"; width: 24; height: 24; hint: Theme.t("Cancel"); onClicked: app.cancelScan() } }
+                            Row { id: scanRow; anchors.centerIn: parent; spacing: 8; Text { text: Theme.t("Scanning") + " · " + app.imageCount; color: Theme.muted; font.family: Theme.font; font.pixelSize: Theme.typography.caption; anchors.verticalCenter: parent.verticalCenter } IconButton { iconName: "x"; width: 24; height: 24; hint: Theme.t("Cancel"); onClicked: app.cancelScan() } }
 
                         }
 
@@ -110,7 +123,7 @@ ApplicationWindow {
 
                         IconButton {objectName:"headerReturnSession";visible:app.currentImage!=="";iconName:"play";hint:Theme.t("Return to session");onClicked:app.page="studio"}
 
-                        IconButton {width:window.width<520?28:36;height:width;iconName:app.dark?"sun":"moon";hint:Theme.t("Appearance");onClicked:window.openAppearance()}
+                        IconButton {width:window.width<520?28:36;height:width;iconName:"palette";hint:Theme.t("Appearance");onClicked:window.openAppearance()}
 
                         LobeButton {visible:false;text:Theme.t("Add folder");iconName:"folder-plus";onClicked:folderDialog.open()}
 
@@ -267,7 +280,7 @@ ApplicationWindow {
 
         contentItem:ScrollView {clip:true;contentWidth:availableWidth
 
-            Text {width:trashDialog.availableWidth;text:Theme.t("Are you sure you want to move the file to trash?")+"\n\n"+app.fileName;color:Theme.text;wrapMode:Text.Wrap;font.pixelSize:14}
+            Text {width:trashDialog.availableWidth;text:Theme.t("Are you sure you want to move the file to trash?")+"\n\n"+app.fileName;color:Theme.text;wrapMode:Text.Wrap;font.family: Theme.font; font.pixelSize: Theme.typography.body}
 
         }
 
@@ -275,7 +288,7 @@ ApplicationWindow {
 
             LobeButton {text:window.width<320?"":Theme.t("Cancel");Accessible.name:Theme.t("Cancel");iconName:window.width<320?"x":"";onClicked:trashDialog.reject()}
 
-            LobeButton {text:Theme.t("Move to trash");iconName:"trash-2";danger:true;Layout.fillWidth:true;font.pixelSize:12;leftPadding:8;rightPadding:8;onClicked:trashDialog.accept()}
+            LobeButton {text:Theme.t("Move to trash");iconName:"trash-2";danger:true;Layout.fillWidth:true;font.family: Theme.font; font.pixelSize: Theme.typography.caption;leftPadding:8;rightPadding:8;onClicked:trashDialog.accept()}
 
         }
 
@@ -291,7 +304,7 @@ ApplicationWindow {
 
         radius: 12; color: Theme.raised; border.color: Theme.border
 
-        Text { id: toastText; anchors.centerIn: parent; width: Math.min(implicitWidth, window.width - 104); text: app.toast; wrapMode: Text.WordWrap; color: Theme.text; font.pixelSize: 14 }
+        Text { id: toastText; anchors.centerIn: parent; width: Math.min(implicitWidth, window.width - 104); text: app.toast; wrapMode: Text.WordWrap; color: Theme.text; font.family: Theme.font; font.pixelSize: Theme.typography.body }
 
         Accessible.role: Accessible.AlertMessage; Accessible.name: app.toast
 

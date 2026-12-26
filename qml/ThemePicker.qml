@@ -1,88 +1,109 @@
 import QtQuick
-import QtQuick.Controls
 import QtQuick.Layouts
+import "GalTheme.js" as Gal
+
 ColumnLayout {
-    id:root
+    id: picker
     required property var draft
-    signal edited(string key,var value)
+    property bool compact: false
+    signal edited(string key, var value)
     signal editedMultiple(var map)
-    readonly property string base:draft.theme_base||"black"
-    readonly property string group:"lobe"
-    readonly property var tones:app.themeCatalog[base]
-    readonly property var accents:app.themeCatalog["lobe"]
-    readonly property var tone:tones.find(t=>t.key===draft["theme_"+base+"_tone"])||tones[0]
-    readonly property var accent:accents.find(a=>a.key===draft.theme_accent)||accents[0]
-    spacing:24
-    ColumnLayout {Layout.fillWidth:true;spacing:12
-        Text {text:Theme.t("Base color");color:Theme.text;font.pixelSize:14;font.weight:Font.Medium}
-        RowLayout {Layout.fillWidth:true;spacing:8
-            Repeater {model:[{key:"white",label:"White",icon:"sun",bg:"#fafafa",fg:"#222222"},{key:"black",label:"Black",icon:"moon",bg:"#191919",fg:"#eeeeee"}]
-                delegate:Button {required property var modelData;Layout.fillWidth:true;Layout.preferredWidth:1;implicitHeight:root.width<300?48:64;hoverEnabled:true
-                    Accessible.name:Theme.t(modelData.label);Accessible.checkable:true;Accessible.checked:root.base===modelData.key;onClicked:root.editedMultiple({"theme_base":modelData.key,"theme_follow_system":false})
-                    background:Rectangle {
-                        Rectangle {anchors.fill:parent;anchors.margins:-3;radius:15;color:"transparent";border.width:2;border.color:Theme.accent;visible:parent.parent.visualFocus}
-                        radius:12;color:modelData.bg;border.width:root.base===modelData.key?2:1;border.color:root.base===modelData.key?Theme.accent:Theme.border}
-                    contentItem:RowLayout {spacing:8
-                        ArtIcon {visible:root.width>=300;name:modelData.icon;tint:modelData.fg;Layout.leftMargin:12}
-                        Text {text:Theme.t(modelData.label);color:modelData.fg;font.pixelSize:14;Layout.fillWidth:true;horizontalAlignment:Text.AlignHCenter}
-                        ArtIcon {visible:root.base===modelData.key&&root.width>=300;name:"circle-check";tint:modelData.fg;Layout.rightMargin:12}
-                    }
-                }
-            }
-        }
-        LobeSwitch {Layout.fillWidth:true;text:Theme.t("Follow system appearance");checked:root.draft.theme_follow_system||false;onToggled:root.edited("theme_follow_system",checked)}
+    readonly property string base: draft.theme_follow_system
+        ? (Theme.dark ? "black" : "white")
+        : (draft.theme_base || "black")
+    readonly property string toneKey: "theme_" + base + "_tone"
+    readonly property string swatchMode: base === "black" ? "dark" : "light"
+    readonly property var tones: app.themeCatalog[base]
+    readonly property var accents: app.themeCatalog.lobe
+    spacing: 10
+
+    function toneName(tone) {
+        return i18n.language === "ru" ? tone.labelRu : Theme.t(tone.label);
     }
-    ColumnLayout {Layout.fillWidth:true;spacing:12
-        Text {text:Theme.t("Undertone");color:Theme.text;font.pixelSize:14;font.weight:Font.Medium}
-        GridLayout {Layout.fillWidth:true;columns:root.width<300?2:5;columnSpacing:8;rowSpacing:8
-            Repeater {model:root.tones
-                delegate:Button {required property var modelData;Layout.fillWidth:true;Layout.preferredWidth:1;implicitHeight:72;padding:8;hoverEnabled:true
-                    Accessible.name:Theme.t(modelData.label);Accessible.checkable:true;Accessible.checked:root.tone.key===modelData.key;onClicked:root.edited("theme_"+root.base+"_tone",modelData.key)
-                    background:Rectangle {
-                        Rectangle {anchors.fill:parent;anchors.margins:-3;radius:15;color:"transparent";border.width:2;border.color:Theme.accent;visible:parent.parent.visualFocus}
-                        radius:12;color:modelData.colors.panel;border.width:root.tone.key===modelData.key?2:1;border.color:root.tone.key===modelData.key?Theme.accent:Theme.border}
-                    contentItem:ColumnLayout {spacing:4
-                        Rectangle {Layout.alignment:Qt.AlignHCenter;width:20;height:20;radius:10;color:modelData.colors.raised;border.color:modelData.colors.border
-                            ArtIcon {visible:root.tone.key===modelData.key;anchors.centerIn:parent;width:14;height:14;name:"circle-check";tint:modelData.colors.text}
-                        }
-                        Text {text:Theme.t(modelData.label);color:modelData.colors.text;font.pixelSize:12;horizontalAlignment:Text.AlignHCenter;wrapMode:Text.WordWrap;Layout.fillWidth:true;Layout.fillHeight:true}
-                    }
-                }
-            }
-        }
+
+    component RowLabel: Text {
+        Layout.fillWidth: true
+        color: Theme.text
+        font.family: Theme.font; font.pixelSize: Theme.typography.body
+        wrapMode: Text.WordWrap
     }
-    ColumnLayout {Layout.fillWidth:true;spacing:12
-        RowLayout {Layout.fillWidth:true
-            Text {text:Theme.t("Accent color");color:Theme.text;font.pixelSize:14;font.weight:Font.Medium;Layout.fillWidth:true}
-            Text {text:root.accents.length.toString();color:Theme.muted;font.pixelSize:12}
-        }
-        GridLayout {Layout.fillWidth:true;columns:root.width<300?2:4;columnSpacing:8;rowSpacing:8
-            Repeater {model:root.accents
-                delegate:Button {required property var modelData;Layout.fillWidth:true;Layout.preferredWidth:1;implicitHeight:64;padding:8;hoverEnabled:true
-                    Accessible.name:Theme.t(modelData.label)+" "+modelData.color;Accessible.checkable:true;Accessible.checked:root.accent.key===modelData.key;onClicked:root.editedMultiple({"theme_accent_group":"lobe","theme_accent":modelData.key})
-                    background:Rectangle {
-                        Rectangle {anchors.fill:parent;anchors.margins:-3;radius:15;color:"transparent";border.width:2;border.color:Theme.accent;visible:parent.parent.visualFocus}
-                        radius:12;color:root.accent.key===modelData.key?Theme.raised:Theme.panel;border.width:root.accent.key===modelData.key?2:1;border.color:root.accent.key===modelData.key?Theme.accent:Theme.border}
-                    contentItem:ColumnLayout {spacing:4
-                        Rectangle {Layout.fillWidth:true;height:24;radius:6;color:modelData.color
-                            ArtIcon {visible:root.accent.key===modelData.key;anchors.centerIn:parent;name:"circle-check";width:16;height:16;tint:modelData.ink}
-                        }
-                        Text {text:Theme.t(modelData.label);color:Theme.text;font.pixelSize:12;Layout.fillWidth:true;elide:Text.ElideRight;horizontalAlignment:Text.AlignHCenter}
-                    }
-                    ToolTip.visible:hovered;ToolTip.text:Theme.t(modelData.label)+" · "+modelData.color.toUpperCase()
-                }
-            }
-        }
+    component PaletteGrid: GalSwatchGrid {
+        Layout.fillWidth: true
+        ink: Theme.text
+        border: Theme.border
+        tileHeight: picker.compact ? 35 : 50
     }
-    Rectangle {Layout.fillWidth:true;implicitHeight:96;radius:12;color:root.tone.colors.panel;border.color:root.tone.colors.border
-        ColumnLayout {anchors.fill:parent;anchors.margins:16;spacing:8
-            RowLayout {Layout.fillWidth:true
-                Text {text:Theme.t(root.accent.label);color:root.tone.colors.text;font.pixelSize:14;font.weight:Font.Medium;Layout.fillWidth:true;elide:Text.ElideRight}
-                Text {text:root.accent.color.toUpperCase();color:root.tone.colors.muted;font.pixelSize:12}
-            }
-            Rectangle {Layout.fillWidth:true;height:28;radius:8;color:root.accent[root.base]
-                Text {anchors.centerIn:parent;text:Theme.t("Palette preview");font.pixelSize:12;color:root.accent[root.base+"Ink"]}
-            }
+
+    GalThemeSwitch {
+        Layout.fillWidth: true
+        title: Theme.t("Color theme")
+        lightLabel: Theme.t("Light appearance")
+        darkLabel: Theme.t("Dark appearance")
+        dark: picker.base === "black"
+        ink: Theme.text
+        track: Theme.raised
+        activeSurface: dark ? Theme.hover : Theme.panel
+        rim: Theme.border
+        hoverSurface: Theme.hover
+        focusInk: Theme.accent
+        motion: app.settings.reduce_motion ? 0 : 180
+        iconSource: (name, ink) => "image://icons/" + name + "/" + ink.toString().slice(1)
+        onSelected: dark => picker.editedMultiple({ theme_base: dark ? "black" : "white", theme_follow_system: false })
+    }
+    PaletteGrid {
+        objectName: "appearanceAccent"
+        title: Theme.t("Accent color")
+        minimumTileWidth: picker.compact ? 48 : 62
+        options: picker.accents.map(option => {
+            const accent = Gal.accentFor("lobe-" + option.key);
+            return {
+                key: option.key,
+                label: option.label.replace(/^Lobe /, ""),
+                color: accent[picker.swatchMode + "Swatch"],
+                ink: accent[picker.swatchMode + "SwatchInk"]
+            };
+        })
+        selectedKey: picker.draft.theme_accent || "lime"
+        onSelected: key => picker.editedMultiple({ theme_accent_group: "lobe", theme_accent: key })
+    }
+    PaletteGrid {
+        objectName: "appearanceTone"
+        title: Theme.t("Undertone")
+        maximumColumns: 4
+        minimumTileWidth: picker.compact ? 58 : 76
+        options: picker.tones.map(tone => ({
+            key: tone.key,
+            label: picker.toneName(tone),
+            color: tone.colors.canvas,
+            ink: Gal.toneFor(tone.key)[picker.swatchMode + "SwatchInk"]
+        }))
+        selectedKey: picker.draft[picker.toneKey] || "zinc"
+        onSelected: key => picker.edited(picker.toneKey, key)
+    }
+    GalSwitchRow {
+        objectName: "appearanceGlass"
+        Layout.fillWidth: true
+        text: Theme.t("Glass effect")
+        checked: picker.draft.interface_glass !== false
+        ink: Theme.text
+        muted: Theme.muted
+        rim: Theme.border
+        track: Theme.raised
+        accent: Theme.primary
+        onAccent: Theme.primaryText
+        focusInk: Theme.accent
+        motion: app.settings.reduce_motion ? 0 : 150
+        onToggled: picker.edited("interface_glass", checked)
+    }
+    RowLayout {
+        Layout.fillWidth: true
+        spacing: 12
+        RowLabel { text: Theme.t("Follow system appearance") }
+        LobeSwitch {
+            Layout.preferredWidth: 40
+            Accessible.name: Theme.t("Follow system appearance")
+            checked: picker.draft.theme_follow_system || false
+            onToggled: picker.edited("theme_follow_system", checked)
         }
     }
 }

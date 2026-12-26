@@ -444,5 +444,9 @@
   "The source did not report the pack size. Refresh the source or choose an image count.": "The source did not report the pack size. Refresh the source or choose an image count.",
   "Some images in this pack are not accessible.": "Some images in this pack are not accessible.",
   "The source repeated a page. Refresh it and try again.": "The source repeated a page. Refresh it and try again.",
-  "Images were saved, but the source index could not be updated. Check folder access.": "Images were saved, but the source index could not be updated. Check folder access."
+  "Images were saved, but the source index could not be updated. Check folder access.": "Images were saved, but the source index could not be updated. Check folder access.",
+  "Color theme": "カラーテーマ",
+  "Light appearance": "ライト",
+  "Dark appearance": "ダーク",
+  "Glass effect": "ガラス効果"
 }

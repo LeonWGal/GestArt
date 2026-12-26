@@ -1,3 +1,9 @@
+<!--
+tags: [eye-scan, retina, biometric, face-id, view, visibility, security, scan, eye]
+category: System
+version: "1.70"
+unicode: "f1ff"
+-->
 <svg
   xmlns="http://www.w3.org/2000/svg"
   width="24"
@@ -9,10 +15,11 @@
   stroke-linecap="round"
   stroke-linejoin="round"
 >
-  <path d="M3 7V5a2 2 0 0 1 2-2h2" />
+  <path d="M7 12q 5 -7 10 0" />
+  <path d="M7 12q 5 7 10 0" />
+  <path d="M12 12h-.01" />
+  <path d="M3 7v-2a2 2 0 0 1 2 -2h2" />
+  <path d="M3 17v2a2 2 0 0 0 2 2h2" />
   <path d="M17 3h2a2 2 0 0 1 2 2v2" />
-  <path d="M21 17v2a2 2 0 0 1-2 2h-2" />
-  <path d="M7 21H5a2 2 0 0 1-2-2v-2" />
-  <circle cx="12" cy="12" r="1" />
-  <path d="M18.944 12.33a1 1 0 0 0 0-.66 7.5 7.5 0 0 0-13.888 0 1 1 0 0 0 0 .66 7.5 7.5 0 0 0 13.888 0" />
+  <path d="M17 21h2a2 2 0 0 0 2 -2v-2" />
 </svg>

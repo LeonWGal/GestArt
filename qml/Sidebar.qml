@@ -15,7 +15,15 @@ Rectangle {
     property bool compact: false
     property bool allowToggle: false
     readonly property bool hasReference: app.currentImage !== ""
-    color: Theme.canvas
+    property Item backdrop: null
+    color: "transparent"
+
+    GalGlass {
+        anchors.fill: parent; anchors.margins: 8
+        sourceScene: root.backdrop; tintColor: Theme.panel; accent: Theme.primary; dark: Theme.dark
+        glassEnabled: Theme.glassEnabled
+        opacityLevel: .57; fallbackOpacity: .73
+    }
 
     component NavigationButton: Button {
         id: control
@@ -27,7 +35,7 @@ Rectangle {
         Accessible.name: label; Accessible.checkable: current; Accessible.checked: current
         HoverHandler { cursorShape: Qt.PointingHandCursor }
         background: Rectangle {
-            radius: 10; color: control.current ? Theme.accentSoft : "transparent"
+            radius: Theme.controlRadius; color: control.current ? Theme.selected : "transparent"
             border.width: control.visualFocus ? 2 : 0; border.color: Theme.accent
             Rectangle {
                 anchors.fill: parent; radius: parent.radius; color: Theme.text
@@ -45,90 +53,73 @@ Rectangle {
             Text {
                 visible: !root.compact; Layout.fillWidth: true; Layout.rightMargin: 12
                 text: control.label; color: control.current ? Theme.text : Theme.muted
-                font.pixelSize: 14; font.weight: control.current ? Font.Medium : Font.Normal; elide: Text.ElideRight
+                font.family: Theme.font; font.pixelSize: Theme.typography.body; font.weight: control.current ? Font.Medium : Font.Normal; elide: Text.ElideRight
             }
         }
         ToolTip.visible: (hovered || visualFocus) && (root.compact || labelTextMetrics.advanceWidth > width - 56)
         ToolTip.text: label; ToolTip.delay: 400
-        TextMetrics { id: labelTextMetrics; font.pixelSize: 14; text: control.label }
+        TextMetrics { id: labelTextMetrics; font.family: Theme.font; font.pixelSize: Theme.typography.body; text: control.label }
     }
 
     ColumnLayout {
-        anchors.fill: parent; anchors.margins: root.compact ? 8 : 12; spacing: 0
+        anchors.fill: parent; anchors.margins: 16; spacing: 4
 
-        // Logo header
-        Item {
-            Layout.fillWidth: true; Layout.preferredHeight: 40; Layout.bottomMargin: 16
-            RowLayout {
-                anchors.fill: parent; spacing: 10
-                Item {
-                    Layout.alignment: Qt.AlignHCenter
-                    Layout.preferredWidth: 32; Layout.preferredHeight: 32
-                    Image {
-                        anchors.fill: parent
-                        source: "qrc:/assets/app-icon.svg"
-                        sourceSize.width: 64; sourceSize.height: 64
-                        smooth: true; mipmap: true
-                        fillMode: Image.PreserveAspectFit
+        GalSidebarBrand {
+            Layout.fillWidth: true
+            Layout.bottomMargin: 8
+            compact: root.compact
+            title: "GestArt"
+            iconSource: "image://icons/brush/" + String(Theme.accent).slice(1)
+            ink: Theme.text; selectedFill: Theme.selected; focusInk: Theme.accent
+            onClicked: {
+                if (root.compact && root.allowToggle) root.toggleMode()
+                else app.page = "home"
+            }
+        }
+
+        Flickable {
+            id: navigation
+            Layout.fillWidth: true
+            Layout.fillHeight: true
+            contentWidth: width
+            contentHeight: links.implicitHeight
+            clip: true
+            boundsBehavior: Flickable.StopAtBounds
+            ScrollBar.vertical: ScrollBar {}
+
+            ColumnLayout {
+                id: links
+                width: navigation.width
+                spacing: 4
+                Repeater {
+                    model: [
+                        { page: "home", icon: "home", label: "Home" },
+                        { page: "library", icon: "images", label: "Collections" },
+                        { page: "practice", icon: "chart", label: "Practice" },
+                        { page: "history", icon: "history", label: "History" },
+                        { page: "sites", icon: "globe", label: "Online viewing" }
+                    ]
+                    delegate: NavigationButton {
+                        required property var modelData
+                        label: Theme.t(modelData.label); iconName: modelData.icon
+                        current: app.page === modelData.page || (modelData.page === "sites" && app.page === "web")
+                        onClicked: app.page = modelData.page
                     }
                 }
-                Text {
-                    visible: !root.compact
-                    Layout.fillWidth: true
-                    text: "GestArt"
-                    color: Theme.text
-                    font.pixelSize: 18
-                    font.weight: Font.DemiBold
-                    font.letterSpacing: -0.3
+                NavigationButton {
+                    objectName: "sidebarDownloader"
+                    label: Theme.t("Download references")
+                    iconName: "download"
+                    onClicked: root.downloader()
                 }
-            }
-            MouseArea {
-                anchors.fill: parent
-                cursorShape: Qt.PointingHandCursor
-                hoverEnabled: true
-                onClicked: {
-                    if (root.compact) root.toggleMode();
-                    else app.page = "home";
+                NavigationButton {
+                    objectName: "sidebarSavedSets"
+                    label: Theme.t("Saved sets")
+                    iconName: "folder-open"
+                    onClicked: root.savedSets()
                 }
-                ToolTip.visible: hovered && root.compact
-                ToolTip.text: Theme.t("GestArt")
             }
         }
-
-        // Navigation links
-        ColumnLayout {
-            Layout.fillWidth: true; spacing: 4
-            Repeater {
-                model: [
-                    { page: "home", icon: "home", label: "Home" },
-                    { page: "library", icon: "images", label: "Collections" },
-                    { page: "practice", icon: "chart", label: "Practice" },
-                    { page: "history", icon: "history", label: "History" },
-                    { page: "sites", icon: "globe", label: "Online viewing" }
-                ]
-                delegate: NavigationButton {
-                    required property var modelData
-                    label: Theme.t(modelData.label); iconName: modelData.icon
-                    current: app.page === modelData.page || (modelData.page === "sites" && app.page === "web")
-                    onClicked: app.page = modelData.page
-                }
-            }
-            NavigationButton {
-                objectName: "sidebarDownloader"
-                label: Theme.t("Download references")
-                iconName: "download"
-                onClicked: root.downloader()
-            }
-            NavigationButton {
-                objectName: "sidebarSavedSets"
-                label: Theme.t("Saved sets")
-                iconName: "folder-open"
-                onClicked: root.savedSets()
-            }
-        }
-
-        // Spacer pushes return-session button and settings down to the bottom
-        Item { Layout.fillHeight: true; Layout.minimumHeight: 16 }
 
         // Return to session button positioned down near bottom
         Button {
@@ -161,18 +152,18 @@ Rectangle {
                     Text {
                         objectName: "sidebarSessionTitle"; visible: !root.compact; Layout.fillWidth: true
                         text: root.hasReference ? Theme.t("Return to session") : Theme.t("Start session")
-                        color: Theme.text; font.pixelSize: 14; font.weight: Font.Medium; wrapMode: Text.WordWrap
+                        color: Theme.text; font.family: Theme.font; font.pixelSize: Theme.typography.body; font.weight: Font.Medium; wrapMode: Text.WordWrap
                     }
                 }
                 RowLayout {
                     Layout.fillWidth: true; spacing: 8
                     Text {
                         visible: !root.compact; Layout.fillWidth: true; text: Theme.t("Selected for session")
-                        color: Theme.muted; font.pixelSize: 12; wrapMode: Text.WordWrap
+                        color: Theme.muted; font.family: Theme.font; font.pixelSize: Theme.typography.caption; wrapMode: Text.WordWrap
                     }
                     Text {
                         Layout.fillWidth: root.compact; horizontalAlignment: Text.AlignHCenter
-                        text: app.sessionImageCount; color: Theme.muted; font.pixelSize: 12; font.weight: Font.Medium
+                        text: app.sessionImageCount; color: Theme.muted; font.family: Theme.font; font.pixelSize: Theme.typography.caption; font.weight: Font.Medium
                     }
                 }
             }
@@ -180,7 +171,15 @@ Rectangle {
         }
 
         Rectangle { Layout.fillWidth: true; implicitHeight: 1; color: Theme.border; Layout.bottomMargin: 8 }
-        NavigationButton { objectName: "sidebarSettingsButton"; label: Theme.t("Settings"); iconName: "settings-2"; onClicked: root.settings() }
+        LobeButton {
+            objectName: "sidebarSettingsButton"
+            Layout.fillWidth: true
+            text: root.compact ? "" : Theme.t("Settings")
+            Accessible.name: Theme.t("Settings")
+            iconName: "settings-2"
+            quiet: true
+            onClicked: root.settings()
+        }
     }
 
     Rectangle { anchors.right: parent.right; width: 1; height: parent.height; color: Theme.border; z: 2 }

@@ -444,5 +444,9 @@
   "The source did not report the pack size. Refresh the source or choose an image count.": "Источник не сообщил размер пака. Обновите список или выберите количество изображений.",
   "Some images in this pack are not accessible.": "Некоторые изображения этого пака недоступны.",
   "The source repeated a page. Refresh it and try again.": "Источник повторил страницу с изображениями. Обновите его и повторите попытку.",
-  "Images were saved, but the source index could not be updated. Check folder access.": "Изображения сохранены, но список источников не обновился. Проверьте доступ к папке."
+  "Images were saved, but the source index could not be updated. Check folder access.": "Изображения сохранены, но список источников не обновился. Проверьте доступ к папке.",
+  "Color theme": "Цветовая тема",
+  "Light appearance": "Светлая",
+  "Dark appearance": "Тёмная",
+  "Glass effect": "Эффект стекла"
 }

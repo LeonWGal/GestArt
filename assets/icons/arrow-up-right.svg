@@ -1,3 +1,9 @@
+<!--
+tags: [direction, northeast, diagonal, external-link, open-in-new, trend, pointer, navigation, arrow, right]
+category: Arrows
+version: "1.0"
+unicode: "ea24"
+-->
 <svg
   xmlns="http://www.w3.org/2000/svg"
   width="24"
@@ -9,6 +15,6 @@
   stroke-linecap="round"
   stroke-linejoin="round"
 >
-  <path d="M7 7h10v10" />
-  <path d="M7 17 17 7" />
+  <path d="M17 7l-10 10" />
+  <path d="M8 7l9 0l0 9" />
 </svg>
