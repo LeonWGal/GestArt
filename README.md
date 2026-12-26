@@ -86,13 +86,13 @@ strings appear in English.
 
 ## Download and start
 
-These **1.8.5** builds run on **Windows 10 (1809+) / Windows 11 x64**:
+These **2.0.0** builds run on **Windows 10 (1809+) / Windows 11 x64**:
 
 | File | How to start |
 | --- | --- |
-| [Portable EXE](https://github.com/LeonWGal/GestArt/releases/download/ultimate-v1.8.5/GestArt-Ultimate-1.8.5-windows-x64-portable.exe) | Save it in a writable folder and open it. No installation is needed. |
-| [Portable ZIP](https://github.com/LeonWGal/GestArt/releases/download/ultimate-v1.8.5/GestArt-Ultimate-1.8.5-windows-x64-portable.zip) | Extract the entire archive and open `Start.cmd`. |
-| [SHA-256](https://github.com/LeonWGal/GestArt/releases/download/ultimate-v1.8.5/SHA256SUMS.txt) | Compare the checksum for your download. |
+| [Portable EXE](https://github.com/LeonWGal/GestArt/releases/download/ultimate-v2.0.0/GestArt-Ultimate-2.0.0-windows-x64-portable.exe) | Save it in a writable folder and open it. No installation is needed. |
+| [Portable ZIP](https://github.com/LeonWGal/GestArt/releases/download/ultimate-v2.0.0/GestArt-Ultimate-2.0.0-windows-x64-portable.zip) | Extract the entire archive and open `Start.cmd`. |
+| [SHA-256](https://github.com/LeonWGal/GestArt/releases/download/ultimate-v2.0.0/SHA256SUMS.txt) | Compare the checksum for your download. |
 
 The portable EXE includes the app and its libraries. On first launch, it
 extracts the libraries to a local cache. This launcher requires .NET Framework
