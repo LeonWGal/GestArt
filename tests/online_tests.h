@@ -3,6 +3,7 @@
 class OnlineTests : public QObject {
     Q_OBJECT
 private slots:
+    void interruptedImagesUseVerifiedRanges();
     void entirePackUsesAllReferencesAndPersists();
     void cachedProkoCatalogKeepsTheAnonymousSession();
     void partialPacksCanResumeAfterRestart();

@@ -18,6 +18,7 @@ public:
         setRequest(request);setUrl(request.url());setAttribute(QNetworkRequest::HttpStatusCodeAttribute,status);open(QIODevice::ReadOnly);
         if(delay>=0)QTimer::singleShot(delay,this,[this]{complete();});
     }
+    void contentRange(const QByteArray& range){setRawHeader("Content-Range",range);}
     void abort()override{if(isFinished())return;setAttribute(QNetworkRequest::HttpStatusCodeAttribute,0);setError(OperationCanceledError,"cancelled");complete();}
     qint64 bytesAvailable()const override{return bytes_.size()-offset_+QNetworkReply::bytesAvailable();}
 protected:
@@ -29,6 +30,8 @@ private:
 class TestNetwork : public QNetworkAccessManager {
 public:
     int active=0,peak=0,catalogRequests=0,aborted=0;
+    bool split=false,badOffset=false;
+    int ranges=0;
     bool stall=false,slowImages=false;
     int prokoCount=105;
     bool requireProkoCookie=false;
@@ -55,13 +58,29 @@ protected:
             for(int i=(page-1)*pageSize;i<std::min(page*pageSize,prokoCount);++i)refs.append(QJsonObject{{"image",QJsonObject{{"filename",QString::number(i)},{"download_url","https://static.proko.com/reference/"+QString::number(i)+".png"}}}});
             data=QJsonDocument(QJsonObject{{"data",refs}}).toJson();
         }else{
-            ++catalogRequests;
+            if(path=="/api/reference_packs")++catalogRequests;
             QNetworkCookie cookie("session","public-test");cookie.setSecure(true);cookie.setPath("/");
             cookieJar()->setCookiesFromUrl({cookie},QUrl("https://www.proko.com/timer"));
-            data=R"(<script id="proko-web-state">{"a":{"u":"/api/reference_packs","b":{"data":[{"free":true,"id":"pack","title":"Test set","images_count":105}]}}}</script>)";
+            data=R"({"data":[{"free":true,"id":"pack","title":"Test set","images_count":105}]})";
+        }
+        QByteArray range;
+        if(split && isImage){
+            const auto header=request.rawHeader("Range");
+            if(header.isEmpty()){status=200;delay=-1;}
+            else {
+                ++ranges;
+                const auto first=header.mid(6).split('-').first().toInt();
+                const auto last=std::min(int(image.size()-1),header.split('-').last().toInt());
+                status=206;
+                data=image.mid(first,last-first+1);
+                range="bytes "+QByteArray::number(first+(badOffset?1:0))+"-"+QByteArray::number(last)+"/"+QByteArray::number(image.size());
+                delay=first==12288?100:5;
+            }
         }
         if(stall)delay=-1;
         auto* reply=new TestReply(request,data,status,delay,this);
+        if(!range.isEmpty())reply->contentRange(range);
+        if(split && isImage && range.isEmpty())QTimer::singleShot(5,reply,&TestReply::abort);
         if(isImage){++active;peak=std::max(peak,active);connect(reply,&QNetworkReply::finished,this,[this,reply]{--active;if(reply->error()==QNetworkReply::OperationCanceledError)++aborted;});}
         if(stall)QTimer::singleShot(0,reply,[reply]{for(auto* timer:reply->findChildren<QTimer*>())timer->start(30);});
         return reply;
@@ -137,6 +156,22 @@ void OnlineTests::practiceStartsOnlyForItsJob(){
     QCOMPARE(ready.first().first().toString(),queue.jobs().last().toMap().value("folder").toString());
     TestNetwork slow;slow.stall=true;DownloadQueue stopped(dir.path(),nullptr,&slow);QSignalSpy cancelled(&stopped,&DownloadQueue::practiceReady);
     QVERIFY(stopped.practice("quickposes",selected,2));stopped.cancel();QTest::qWait(100);QCOMPARE(cancelled.size(),0);
+}
+void OnlineTests::interruptedImagesUseVerifiedRanges(){
+    for(bool invalid:{false,true}){
+        QTemporaryDir dir;
+        TestNetwork network;
+        network.split=true;
+        network.badOffset=invalid;
+        network.image.append(QByteArray(39000,'x'));
+        OnlineSources sources(dir.path(),nullptr,&network);
+        sources.selectProvider("quickposes");
+        sources.importImages("pose_all_all",1,true);
+        QTRY_VERIFY_WITH_TIMEOUT(!sources.busy(),5000);
+        QCOMPARE(network.ranges,invalid?1:4);
+        QCOMPARE(sources.completed(),invalid?0:1);
+        QCOMPARE(!sources.error().isEmpty(),invalid);
+    }
 }
 void OnlineTests::downloadsRunInParallelAndRetry(){
     QTemporaryDir dir;TestNetwork network;OnlineSources sources(dir.path(),nullptr,&network);

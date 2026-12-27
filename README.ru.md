@@ -1,4 +1,4 @@
-# GestArt Ultimate 2.1.0
+# GestArt Ultimate 2.1.1
 
 [English](README.md) · [Русский](README.ru.md)
 
@@ -10,7 +10,11 @@ GestArt Ultimate — настольная программа для художн
 Ветка **ultimate** содержит версию на C++20 и Qt Quick.
 Прежняя версия проекта сохранена в [ветке old](https://github.com/LeonWGal/GestArt/tree/old).
 
-**Новое в 2.1.0** — [просмотр ZIP и RAR](#просмотр-zip-и-rar) без распаковки на диск. [Скачать для Windows x64](#скачайте-и-запустите).
+**В версии 2.1.1 исправлено скачивание с четырёх сайтов.** [Скачать для Windows x64](#скачайте-и-запустите).
+
+Для Proko обновлены каталог бесплатных паков и гостевые сессии, для Pose Library — получение временных ссылок. Если передача изображения с любого из четырёх сайтов обрывается, GestArt пробует скачать файл по частям. На нестабильном соединении это может занять больше времени.
+
+**В версии 2.1.0** появился [просмотр ZIP и RAR](#просмотр-zip-и-rar) без распаковки на диск.
 
 ## Посмотрите короткий обзор
 
@@ -74,7 +78,7 @@ Ultimate продолжает программу для практики рис�
 эффекты и работа со своими изображениями остаются основой сессии.
 Основные отличия от версии 0.9.8:
 
-| Возможность | GestArt 0.9.8 | GestArt Ultimate 2.1.0 |
+| Возможность | GestArt 0.9.8 | GestArt Ultimate 2.1.1 |
 | --- | --- | --- |
 | Основа приложения | Python и PyQt6 | C++20 и Qt Quick |
 | Источники референсов | Локальные папки | Локальные папки и скачивание с Quickposes, Proko, Pose Library и SketchDaily |
@@ -88,13 +92,13 @@ Ultimate продолжает программу для практики рис�
 
 ## Скачайте и запустите
 
-Ниже приведены сборки **2.1.0** для **Windows 10 (1809+) / Windows 11 x64**:
+Ниже приведены сборки **2.1.1** для **Windows 10 (1809+) / Windows 11 x64**:
 
 | Файл | Как запустить |
 | --- | --- |
-| [Portable EXE](https://github.com/LeonWGal/GestArt/releases/download/ultimate-v2.1.0/GestArt-Ultimate-2.1.0-windows-x64-portable.exe) | Сохраните в доступную для записи папку и откройте. Установка не нужна. |
-| [Portable ZIP](https://github.com/LeonWGal/GestArt/releases/download/ultimate-v2.1.0/GestArt-Ultimate-2.1.0-windows-x64-portable.zip) | Распакуйте архив целиком и откройте `Start.cmd`. |
-| [SHA-256](https://github.com/LeonWGal/GestArt/releases/download/ultimate-v2.1.0/SHA256SUMS.txt) | Сверьте контрольную сумму выбранного файла. |
+| [Portable EXE](https://github.com/LeonWGal/GestArt/releases/download/ultimate-v2.1.1/GestArt-Ultimate-2.1.1-windows-x64-portable.exe) | Сохраните в доступную для записи папку и откройте. Установка не нужна. |
+| [Portable ZIP](https://github.com/LeonWGal/GestArt/releases/download/ultimate-v2.1.1/GestArt-Ultimate-2.1.1-windows-x64-portable.zip) | Распакуйте архив целиком и откройте `Start.cmd`. |
+| [SHA-256](https://github.com/LeonWGal/GestArt/releases/download/ultimate-v2.1.1/SHA256SUMS.txt) | Сверьте контрольную сумму выбранного файла. |
 
 Portable EXE включает программу и библиотеки. При первом запуске он
 распаковывает библиотеки в локальный кэш. Для этого запуска требуется

@@ -106,12 +106,24 @@ void OnlineSources::requestPreview(const QString& setId){
     previewWorker_->importImages(setId,1,true);
 }
 void OnlineSources::openWebsite(const QString& id){const auto url=website(id);if(!url.isEmpty())QDesktopServices::openUrl(url);}
-void OnlineSources::request(const QUrl& url,Callback done,const QJsonObject* body,bool image,int attempt){
+void OnlineSources::request(const QUrl& url,Callback done,const QJsonObject* body,bool image,int attempt,bool head,std::shared_ptr<Parts> parts,qint64 start){
+    if(parts && parts->finished)return;
     if(!allowedUrl(url)){fail("The source returned an unsupported link.");return;}
     const bool slowBackend=url.host()=="sajypjdlmwfemphcaqvi.supabase.co"&&!image;
-    QNetworkRequest req(url);req.setTransferTimeout(slowBackend?25000:10000);req.setMaximumRedirectsAllowed(5);
+    const bool prokoApi=url.host()=="www.proko.com";
+    QNetworkRequest req(url);
+    if(prokoApi || slowBackend || image)req.setAttribute(QNetworkRequest::Http2AllowedAttribute,false);
+    req.setTransferTimeout(prokoApi?35000:slowBackend?25000:10000);req.setMaximumRedirectsAllowed(5);
+    if(image && !parts && segmentedHosts_.contains(url.host())) parts=std::make_shared<Parts>();
+    constexpr int chunk=12288;
+    if(parts){
+        req.setRawHeader("Connection","close");
+        req.setRawHeader("Range","bytes="+QByteArray::number(start)+"-"+QByteArray::number(start+chunk-1));
+        req.setRawHeader("Accept-Encoding","identity");
+        if(!parts->validator.isEmpty())req.setRawHeader("If-Range",parts->validator);
+    }
     req.setAttribute(QNetworkRequest::RedirectPolicyAttribute,QNetworkRequest::UserVerifiedRedirectPolicy);
-    req.setRawHeader("User-Agent","Mozilla/5.0 (compatible; GestArtUltimate/1.7; desktop reference importer)");
+    req.setRawHeader("User-Agent","Mozilla/5.0 (compatible; GestArtUltimate/2.1.1; desktop reference importer)");
     req.setRawHeader("Referer",website(provider_).toEncoded());
     req.setRawHeader("Accept",image?"image/*":"application/json,text/html,*/*");
     if(url.host()=="www.proko.com")req.setRawHeader("api-client-version",prokoVersion_.toUtf8());
@@ -119,31 +131,80 @@ void OnlineSources::request(const QUrl& url,Callback done,const QJsonObject* bod
     const bool hasBody=body!=nullptr;const QJsonObject payload=hasBody?*body:QJsonObject{};
     QNetworkReply* response;
     if(hasBody){req.setHeader(QNetworkRequest::ContentTypeHeader,"application/json");response=network_->post(req,(url.path().endsWith("/Next")?QJsonDocument(payload.value("_excludedIds").toArray()):QJsonDocument(payload)).toJson(QJsonDocument::Compact));}
-    else response=network_->get(req);
+    else response=head?network_->head(req):network_->get(req);
     replies_.insert(response);const auto generation=generation_;const auto limit=image?ImageLimit:MetadataLimit;
     auto exceeded=std::make_shared<bool>(false);
     auto blockedRedirect=std::make_shared<bool>(false);
-    auto* deadline=new QTimer(response);deadline->setSingleShot(true);deadline->start(slowBackend?35000:image?20000:15000);
+    auto* deadline=new QTimer(response);deadline->setSingleShot(true);deadline->start(prokoApi?45000:slowBackend?35000:image?20000:15000);
     connect(deadline,&QTimer::timeout,response,&QNetworkReply::abort);
     connect(response,&QNetworkReply::redirected,this,[response,blockedRedirect](const QUrl& next){if(allowedUrl(next))response->redirectAllowed();else{*blockedRedirect=true;response->abort();}});
     connect(response,&QIODevice::readyRead,this,[response,limit,exceeded]{if(response->bytesAvailable()>limit){*exceeded=true;response->abort();}});
-    connect(response,&QNetworkReply::finished,this,[this,response,generation,url,done=std::move(done),image,exceeded,blockedRedirect,payload,hasBody,attempt]{
+    connect(response,&QNetworkReply::finished,this,[this,response,generation,url,done=std::move(done),image,exceeded,blockedRedirect,payload,hasBody,attempt,head,parts,start,chunk]{
         replies_.remove(response);
         const auto status=response->attribute(QNetworkRequest::HttpStatusCodeAttribute).toInt();
         const auto networkError=response->error();const auto data=response->isOpen()?response->readAll():QByteArray{};response->deleteLater();
-        if(generation!=generation_)return;
+        if(generation!=generation_ || (parts && parts->finished))return;
+        if(url.host()=="www.proko.com" && status==200){
+            const auto v=response->rawHeader("api-server-version");
+            if(QRegularExpression(R"(^[0-9]+\.[0-9]+\.[0-9]+$)").match(QString::fromLatin1(v)).hasMatch())
+                prokoVersion_=QString::fromLatin1(v);
+        }
+        // A server can close a response after sending HTTP 200 and a JPEG prefix.
+        // Restart in bounded ranges. Never append a full 200 response to a prefix.
+        const bool interrupted=networkError==QNetworkReply::OperationCanceledError ||
+            networkError==QNetworkReply::RemoteHostClosedError || networkError==QNetworkReply::TimeoutError;
+        if(image && !parts && !*exceeded && !*blockedRedirect && interrupted && (status==0 || status==200)){
+            request(url,std::move(done),nullptr,true,0,false,std::make_shared<Parts>());
+            return;
+        }
         if(*exceeded||data.size()>(image?ImageLimit:MetadataLimit)||networkError!=QNetworkReply::NoError||status<200||status>=300){
-            const bool transient=status==408||status==429||status>=500||(status==0&&networkError!=QNetworkReply::ContentAccessDenied);
+            const bool transient=(parts && interrupted)||status==408||status==429||status>=500||(status==0&&networkError!=QNetworkReply::ContentAccessDenied);
             // Creating a Proko timer/session is a mutation; retry only reads and read-only RPCs.
             const bool retryable=!hasBody||url.path().contains("/functions/v1/")||url.path().endsWith("/Next");
             if(transient&&retryable&&!*exceeded&&!*blockedRedirect&&attempt<1){
                 bool ok=false;int delay=response->rawHeader("Retry-After").toInt(&ok)*1000;
                 delay=ok?std::clamp(delay,500,5000):750;
-                QTimer::singleShot(delay,this,[this,generation,url,done,image,payload,hasBody,attempt]{if(generation==generation_)request(url,done,hasBody?&payload:nullptr,image,attempt+1);});return;
+                QTimer::singleShot(delay,this,[this,generation,url,done,image,payload,hasBody,attempt,head,parts,start]{if(generation==generation_)request(url,done,hasBody?&payload:nullptr,image,attempt+1,head,parts,start);});return;
             }
-            if(image){++failed_;imageDone();return;}
+            if(image){if(parts)parts->finished=true;++failed_;imageDone();return;}
             fail(status==401||status==403?"This source requires access on its website.":"Could not connect. Check your connection and try again.");return;
         }
+        if(image && status==206){
+            static const QRegularExpression range(R"(^bytes (\d+)-(\d+)/(\d+)$)");
+            const auto match=range.match(QString::fromLatin1(response->rawHeader("Content-Range")));
+            const auto first=match.captured(1).toLongLong(),end=match.captured(2).toLongLong(),total=match.captured(3).toLongLong();
+            auto validator=response->rawHeader("ETag");
+            if(validator.isEmpty() || validator.startsWith("W/"))validator=response->rawHeader("Last-Modified");
+            if(!parts || !match.hasMatch() || start!=first || end<start ||
+               end>=total || total>ImageLimit || end-start+1!=data.size() ||
+               data.size()!=std::min<qint64>(chunk,total-start) ||
+               (parts->total>=0 && (parts->total!=total || parts->validator!=validator))){
+                if(parts)parts->finished=true;
+                ++failed_;imageDone();return;
+            }
+            if(start==0){
+                parts->total=total;
+                parts->validator=validator;
+                parts->bytes.resize(total);
+                parts->next=data.size();
+            }
+            std::copy(data.begin(),data.end(),parts->bytes.begin()+start);
+            parts->received+=data.size();
+            if(parts->received<total){
+                // Bound concurrency per image, even for very large packs.
+                const int parallelism=start==0 && activeImages_==1?4:1;
+                for(int i=0;i<parallelism && parts->next<total;++i){
+                    const auto offset=parts->next;
+                    parts->next+=chunk;
+                    request(url,done,nullptr,true,0,false,parts,offset);
+                }
+                return;
+            }
+            parts->finished=true;
+            segmentedHosts_.insert(url.host());
+            done(std::move(parts->bytes));return;
+        }
+        if(parts)parts->finished=true;
         done(data);
     });
 }
@@ -172,30 +233,28 @@ void OnlineSources::selectProvider(const QString& id,bool refresh){
     }
     if(id=="sketchdaily"){sets_.append(QVariantMap{{"id","FullBodies"},{"name","Full body"},{"translate",true}});busy_=false;cacheSets();emit changed();return;}
     if(id=="proko"){
-        request(website(id),[this](const QByteArray& data){
-            const auto match=QRegularExpression("<script[^>]*id=\"proko-web-state\"[^>]*>(.*?)</script>",QRegularExpression::DotMatchesEverythingOption).match(QString::fromUtf8(data));
-            const auto state=object(match.captured(1).toUtf8());
-            for(const auto& value:state){const auto cached=value.toObject();if(!cached.value("u").toString().endsWith("/api/reference_packs"))continue;
-                const auto version=cached.value("h").toObject().value("api-server-version").toArray();if(!version.isEmpty())prokoVersion_=version.first().toString();
-                for(const auto& pack:cached.value("b").toObject().value("data").toArray()){
-                    const auto p=pack.toObject();if(!p.value("free").toBool())continue;
-                    const auto owner=p.value("owner").toObject();
-                    const auto credit=owner.value("name").toString().isEmpty()?owner.value("username").toString():owner.value("name").toString();
-                    sets_.append(QVariantMap{{"id",p.value("id").toString()},{"name",p.value("title").toString()},{"credit",credit},{"imageCount",p.value("images_count").toInt()},
-                        {"preview",QString("https://img-resizer.proko.com/resize/reference_pack/cover_image/380x214x1/")+p.value("cover_image").toObject().value("signature").toString()+(p.value("has_mature_content").toBool()?"/blur/250bp":"")}});
-                }
+        // The timer establishes the anonymous cookie jar. Avoid downloading the full HTML.
+        request(website(id),[this](const QByteArray&){
+        request(QUrl("https://www.proko.com/api/reference_packs"),[this](const QByteArray& data){
+            for(const auto& pack:object(data).value("data").toArray()){
+                const auto p=pack.toObject();if(!p.value("free").toBool())continue;
+                const auto owner=p.value("owner").toObject();
+                const auto credit=owner.value("name").toString().isEmpty()?owner.value("username").toString():owner.value("name").toString();
+                sets_.append(QVariantMap{{"id",p.value("id").toString()},{"name",p.value("title").toString()},{"credit",credit},{"imageCount",p.value("images_count").toInt()},
+                    {"preview",QString("https://img-resizer.proko.com/resize/reference_pack/cover_image/380x214x1/")+p.value("cover_image").toObject().value("signature").toString()+(p.value("has_mature_content").toBool()?"/blur/250bp":"")}});
             }
             busy_=false;cacheSets();if(sets_.isEmpty())error_="No accessible images were returned. Open the source website.";emit changed();
-        });return;
+        });
+        },nullptr,false,0,true);return;
     }
     request(website(id),[this](const QByteArray& data){
-        const auto match=QRegularExpression("<script[^>]*src=\"([^\"]*/assets/index-[^\"]+\\.js)\"").match(QString::fromUtf8(data));
+        const auto match=QRegularExpression("<script[^>]*src=\"([^\"]*/assets/(?:index|main)-[^\"]+\\.js)\"").match(QString::fromUtf8(data));
         const auto script=website(provider_).resolved(QUrl(match.captured(1)));
         if(!match.hasMatch()){fail("The source changed its format. Open its website.");return;}
         request(script,[this](const QByteArray& source){
             const auto text=QString::fromUtf8(source);
-            const auto base=QRegularExpression("(?:const|,)\\s*\\w+=\"(https://sajypjdlmwfemphcaqvi\\.supabase\\.co)\"").match(text);
-            const auto key=QRegularExpression("\"(eyJ[A-Za-z0-9_.-]{100,})\"").match(text);
+            const auto base=QRegularExpression(R"rx(["'`](https://sajypjdlmwfemphcaqvi\.supabase\.co)["'`])rx").match(text);
+            const auto key=QRegularExpression(R"rx(["'`](eyJ[A-Za-z0-9_.-]{100,})["'`])rx").match(text);
             if(!base.hasMatch()||!key.hasMatch()){fail("The source changed its format. Open its website.");return;}
             poseBase_=base.captured(1);poseKey_=key.captured(1);
             poseRequest("list-accessible-galleries",{{"signedUrlTtl",3600},{"previewOnly",false}},[this](const QByteArray& result){
@@ -281,7 +340,28 @@ void OnlineSources::importImages(const QString& setId,int count,bool separateCol
     requested_=wholePack_?std::max(0,selected.value("imageCount").toInt()):std::clamp(count,1,100);completed_=index_=failed_=attempts_=0;totalBytes_=0;busy_=true;importing_=true;emit changed();
     if(provider_=="quickposes")request(QUrl("https://quickposes.com/ajax/getPosesForSlider/"+quickposesDescriptor(setId,filters_)),[this](const QByteArray& data){acceptReferences(parseReferences(provider_,data));});
     else if(provider_=="sketchdaily")fetchSketch();
-    else if(provider_=="poselibrary")poseRequest("get-gallery-poses",{{"galleryId",setId.section('|',0,0)},{"contentFolder",setId.section('|',1,1)},{"signedUrlTtl",3600},{"includeFullSize",true}},[this](const QByteArray& data){acceptReferences(parseReferences(provider_,data));});
+    else if(provider_=="poselibrary"){
+        poseRequest("get-gallery-poses",{{"galleryId",setId.section('|',0,0)},{"contentFolder",setId.section('|',1,1)},
+            {"signedUrlTtl",3600},{"metadataOnly",true},{"includeFullSize",false}},[this](const QByteArray& data){
+            QList<QJsonValue> rows;
+            QSet<QString> paths;
+            for(const auto& item:object(data).value("images").toArray()){
+                const auto row=item.toObject();
+                const auto path=row.value("filePath").toString();
+                if(row.value("isActive").toBool(true) && !path.isEmpty() && !paths.contains(path)){
+                    rows.append(item);
+                    paths.insert(path);
+                }
+            }
+            std::shuffle(rows.begin(),rows.end(),*QRandomGenerator::global());
+            QJsonArray selected;
+            for(const auto& row:rows){
+                if(!wholePack_ && selected.size()>=requested_)break;
+                selected.append(row);
+            }
+            fetchPoseUrls(selected,0);
+        });
+    }
     else if(provider_=="proko"){
         const QJsonObject create{{"timer_tool",QJsonObject{{"images_count",requested_},{"seconds_per_image",30},{"reference_pack_ids",QJsonArray{setId}}}}};
         request(QUrl("https://www.proko.com/api/timer_tools"),[this](const QByteArray& data){
@@ -292,6 +372,26 @@ void OnlineSources::importImages(const QString& setId,int count,bool separateCol
             request(QUrl(base+"/sessions"),[this,base](const QByteArray&){fetchProkoImages(base);},&start);
         },&create);
     }
+}
+void OnlineSources::fetchPoseUrls(QJsonArray files,int offset){
+    if(offset>=files.size()){
+        acceptReferences(queue_);
+        return;
+    }
+    QJsonArray batch;
+    QSet<QString> ids;
+    while(offset<files.size() && batch.size()<8){
+        const auto row=files.at(offset++).toObject();
+        batch.append(row.value("filePath"));
+        ids.insert(row.value("poseId").toString());
+    }
+    poseRequest("get-pose-metadata",{{"action","sign-images"},{"rendition","src"},{"filePaths",batch},
+        {"galleryIds",QJsonArray{setId_.section('|',0,0)}},{"contentFolder",setId_.section('|',1,1)},{"signedUrlTtl",3600}},
+        [this,files,offset,ids](const QByteArray& data){
+            for(const auto& ref:parseReferences("poselibrary",data))
+                if(ids.contains(ref.id))queue_.append(ref);
+            fetchPoseUrls(files,offset);
+        });
 }
 void OnlineSources::fetchProkoImages(const QString& base,int page){
     const auto pageSize=std::min(100,requested_);

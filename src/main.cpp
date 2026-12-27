@@ -56,7 +56,7 @@ int main(int argc,char** argv){
     QGuiApplication application(argc,argv);
     QCoreApplication::setOrganizationName("LeonWGal");
     QCoreApplication::setApplicationName("GestArt Ultimate");
-    QCoreApplication::setApplicationVersion("2.1.0");
+    QCoreApplication::setApplicationVersion("2.1.1");
     QQuickStyle::setStyle("Basic");
     QFontDatabase::addApplicationFont(":/assets/fonts/Geist.ttf");
     QFontDatabase::addApplicationFont(":/assets/fonts/GeistMono.ttf");
@@ -169,9 +169,17 @@ int main(int argc,char** argv){
             });
         };
         QObject::connect(&online,&OnlineSources::imported,&application,importedCheck);
-        if(parser.isSet("online-via-queue"))QObject::connect(&downloads,&DownloadQueue::imported,&application,importedCheck);
+        if(parser.isSet("online-via-queue")){
+            QObject::connect(&downloads,&DownloadQueue::imported,&application,importedCheck);
+            QObject::connect(&downloads,&DownloadQueue::changed,&application,[&]{
+                if(!downloads.running()&&!downloads.error().isEmpty()){
+                    qWarning().noquote()<<"Queue QA:"<<downloads.error();
+                    application.exit(171);
+                }
+            });
+        }
         QTimer::singleShot(500,&online,[&]{online.selectProvider(parser.value("online-test"));});
-        QTimer::singleShot(100000,&application,[&]{qWarning("Online QA timed out");application.exit(173);});
+        QTimer::singleShot(240000,&application,[&]{qWarning("Online QA timed out");application.exit(173);});
     }
     if(parser.isSet("online-preview-test")){
         auto started=std::make_shared<bool>(false);

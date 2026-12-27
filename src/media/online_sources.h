@@ -8,6 +8,7 @@
 #include <QVariantList>
 #include <QUrl>
 #include <functional>
+#include <memory>
 #include <QSet>
 #include <QTimer>
 #include <QDateTime>
@@ -58,7 +59,14 @@ signals:
     void imported(const QString& folder,const QString& name,int count);
 private:
     using Callback=std::function<void(QByteArray)>;
-    void request(const QUrl& url,Callback done,const QJsonObject* body=nullptr,bool image=false,int attempt=0);
+    struct Parts {
+        QByteArray bytes,validator;
+        qint64 total=-1,next=0,received=0;
+        bool finished=false;
+    };
+    QSet<QString> segmentedHosts_;
+    void fetchPoseUrls(QJsonArray files,int offset);
+    void request(const QUrl& url,Callback done,const QJsonObject* body=nullptr,bool image=false,int attempt=0,bool head=false,std::shared_ptr<Parts> parts={},qint64 start=0);
     void abortRequests();
     void imageDone();
     void cacheSets();
