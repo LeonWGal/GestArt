@@ -31,7 +31,7 @@ class TestNetwork : public QNetworkAccessManager {
 public:
     int active=0,peak=0,catalogRequests=0,aborted=0;
     bool split=false,badOffset=false;
-    int ranges=0;
+    int ranges=0,interruptions=0;
     bool stall=false,slowImages=false;
     int prokoCount=105;
     bool requireProkoCookie=false;
@@ -75,12 +75,13 @@ protected:
                 data=image.mid(first,last-first+1);
                 range="bytes "+QByteArray::number(first+(badOffset?1:0))+"-"+QByteArray::number(last)+"/"+QByteArray::number(image.size());
                 delay=first==12288?100:5;
+                if(first==12288 && interruptions>0){--interruptions;delay=-1;}
             }
         }
         if(stall)delay=-1;
         auto* reply=new TestReply(request,data,status,delay,this);
         if(!range.isEmpty())reply->contentRange(range);
-        if(split && isImage && range.isEmpty())QTimer::singleShot(5,reply,&TestReply::abort);
+        if(split && isImage && delay<0)QTimer::singleShot(5,reply,&TestReply::abort);
         if(isImage){++active;peak=std::max(peak,active);connect(reply,&QNetworkReply::finished,this,[this,reply]{--active;if(reply->error()==QNetworkReply::OperationCanceledError)++aborted;});}
         if(stall)QTimer::singleShot(0,reply,[reply]{for(auto* timer:reply->findChildren<QTimer*>())timer->start(30);});
         return reply;
@@ -163,12 +164,13 @@ void OnlineTests::interruptedImagesUseVerifiedRanges(){
         TestNetwork network;
         network.split=true;
         network.badOffset=invalid;
+        network.interruptions=2;
         network.image.append(QByteArray(39000,'x'));
         OnlineSources sources(dir.path(),nullptr,&network);
         sources.selectProvider("quickposes");
         sources.importImages("pose_all_all",1,true);
         QTRY_VERIFY_WITH_TIMEOUT(!sources.busy(),5000);
-        QCOMPARE(network.ranges,invalid?1:4);
+        QCOMPARE(network.ranges,invalid?1:6);
         QCOMPARE(sources.completed(),invalid?0:1);
         QCOMPARE(!sources.error().isEmpty(),invalid);
     }

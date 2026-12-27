@@ -161,9 +161,11 @@ void OnlineSources::request(const QUrl& url,Callback done,const QJsonObject* bod
             const bool transient=(parts && interrupted)||status==408||status==429||status>=500||(status==0&&networkError!=QNetworkReply::ContentAccessDenied);
             // Creating a Proko timer/session is a mutation; retry only reads and read-only RPCs.
             const bool retryable=!hasBody||url.path().contains("/functions/v1/")||url.path().endsWith("/Next");
-            if(transient&&retryable&&!*exceeded&&!*blockedRedirect&&attempt<1){
+            // Preserve verified bytes during a short outage without retrying a rejected range.
+            const int retries=parts && interrupted && (status==0 || status==206)?4:1;
+            if(transient&&retryable&&!*exceeded&&!*blockedRedirect&&attempt<retries){
                 bool ok=false;int delay=response->rawHeader("Retry-After").toInt(&ok)*1000;
-                delay=ok?std::clamp(delay,500,5000):750;
+                delay=ok?std::clamp(delay,500,5000):(750<<attempt);
                 QTimer::singleShot(delay,this,[this,generation,url,done,image,payload,hasBody,attempt,head,parts,start]{if(generation==generation_)request(url,done,hasBody?&payload:nullptr,image,attempt+1,head,parts,start);});return;
             }
             if(image){if(parts)parts->finished=true;++failed_;imageDone();return;}
