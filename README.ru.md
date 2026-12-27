@@ -7,6 +7,21 @@ GestArt Ultimate — настольная программа для художн
 изображениями или скачивайте сеты с Quickposes, Proko, Pose Library и SketchDaily.
 Сохранённые изображения доступны без интернета и аккаунта GestArt.
 
+## GestArt Ultimate за 40 секунд
+
+https://github.com/user-attachments/assets/4bcab5a0-ab27-4c39-af9e-6cbf271194e1
+
+[**Скачать видео в Full HD**](https://github.com/LeonWGal/GestArt/releases/download/ultimate-v2.1.2/GestArt-Ultimate-2.1.2-Promo.mp4) · MP4 · 1080p · 20,1 МБ
+
+Английские субтитры · Фотографии Grafit Studio
+
+<details>
+<summary>Превью и ссылка на видео</summary>
+
+[![Скачать проморолик GestArt Ultimate 2.1.2](assets/screenshots/promo-2.1.2.jpg)](https://github.com/LeonWGal/GestArt/releases/download/ultimate-v2.1.2/GestArt-Ultimate-2.1.2-Promo.mp4)
+
+</details>
+
 Ветка **ultimate** содержит версию на C++20 и Qt Quick.
 Прежняя версия проекта сохранена в [ветке old](https://github.com/LeonWGal/GestArt/tree/old).
 
@@ -15,16 +30,6 @@ GestArt Ultimate — настольная программа для художн
 Если связь прерывается, GestArt делает паузу и повторяет запрос недостающей части файла. Если Proko отклоняет запрос (HTTP 403), подождите и повторите загрузку того же пака в ту же папку. Готовые изображения сохраняются. На паке Anatomy Reference Sampler проверены все 28 изображений и повторный импорт без перезаписи.
 
 **В версии 2.1.0** появился [просмотр ZIP и RAR](#просмотр-zip-и-rar) без распаковки на диск.
-
-## Посмотрите короткий обзор
-
-[![Видеообзор GestArt Ultimate: коллекции, инструменты, сайты и офлайн-сеты](assets/screenshots/video-preview.jpg)](https://github.com/LeonWGal/GestArt/releases/download/ultimate-v1.8.0/GestArt-Ultimate-Highlights-RU-EN.mp4)
-
-[▶ Смотреть или скачать видео — 1:27, Full HD, MP4](https://github.com/LeonWGal/GestArt/releases/download/ultimate-v1.8.0/GestArt-Ultimate-Highlights-RU-EN.mp4).
-Надписи на английском и русском, без озвучки. В ролике используются референсы
-в одежде из Grafit Reference Sampler; также показаны практика на сайте и скачивание.
-Музыка: **Lofi Hip Hop Loop** от OMF-Games под CC0;
-см. [источник и лицензию музыки](assets/media/music-license.txt).
 
 ## Возможности
 

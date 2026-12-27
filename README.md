@@ -7,6 +7,21 @@ time, and practice with a timer. Use your own images or download sets from
 Quickposes, Proko, Pose Library, and SketchDaily. Saved images are available
 offline, without a GestArt account.
 
+## GestArt Ultimate in 40 seconds
+
+https://github.com/user-attachments/assets/4bcab5a0-ab27-4c39-af9e-6cbf271194e1
+
+[**Download the Full HD video**](https://github.com/LeonWGal/GestArt/releases/download/ultimate-v2.1.2/GestArt-Ultimate-2.1.2-Promo.mp4) · MP4 · 1080p · 20.1 MB
+
+English captions · Photography by Grafit Studio
+
+<details>
+<summary>Video preview and download</summary>
+
+[![Download the GestArt Ultimate 2.1.2 trailer](assets/screenshots/promo-2.1.2.jpg)](https://github.com/LeonWGal/GestArt/releases/download/ultimate-v2.1.2/GestArt-Ultimate-2.1.2-Promo.mp4)
+
+</details>
+
 The **ultimate** branch contains the C++20 and Qt Quick version.
 The previous version is preserved in the [old branch](https://github.com/LeonWGal/GestArt/tree/old).
 
@@ -15,16 +30,6 @@ The previous version is preserved in the [old branch](https://github.com/LeonWGa
 If a transfer stalls, GestArt waits and retries the missing part. If Proko denies the request (HTTP 403), wait and retry the same pack in the same folder. Completed images stay in your library. We verified all 28 images in Anatomy Reference Sampler and confirmed that importing it again preserves existing files.
 
 **New in 2.1.0** — [view ZIP and RAR archives](#view-zip-and-rar-archives) without extracting files to disk.
-
-## Watch the feature tour
-
-[![Watch the GestArt Ultimate feature tour: collections, image tools, websites, and offline sets](assets/screenshots/video-preview.jpg)](https://github.com/LeonWGal/GestArt/releases/download/ultimate-v1.8.0/GestArt-Ultimate-Highlights-RU-EN.mp4)
-
-[▶ Watch or download the demo — 1:27, Full HD, MP4](https://github.com/LeonWGal/GestArt/releases/download/ultimate-v1.8.0/GestArt-Ultimate-Highlights-RU-EN.mp4).
-English and Russian captions, no narration. The demo uses clothed references
-from Grafit Reference Sampler and shows website practice and downloads.
-Music: **Lofi Hip Hop Loop** by OMF-Games, released under CC0;
-see the [music source and license](assets/media/music-license.txt).
 
 ## Features
 
