@@ -34,6 +34,9 @@ public:
     int ranges=0,interruptions=0;
     bool stall=false,slowImages=false;
     int prokoCount=105;
+    bool denyAfterFirst=false;
+    QString firstImage;
+    int imageRequests=0;
     bool requireProkoCookie=false;
     QHash<QString,int> attempts;
     QByteArray image;
@@ -55,13 +58,20 @@ protected:
         else if(path.endsWith("/images")){
             const QUrlQuery query(request.url());const int page=query.queryItemValue("page").toInt();
             const int pageSize=std::min(40,query.queryItemValue("per_page").toInt());QJsonArray refs;
-            for(int i=(page-1)*pageSize;i<std::min(page*pageSize,prokoCount);++i)refs.append(QJsonObject{{"image",QJsonObject{{"filename",QString::number(i)},{"download_url","https://static.proko.com/reference/"+QString::number(i)+".png"}}}});
+            for(int i=(page-1)*pageSize;i<std::min(page*pageSize,prokoCount);++i)refs.append(QJsonObject{{"image",QJsonObject{{"filename",QString::number(i)},{"download_url","https://files.proko.com/reference/"+QString::number(i)+".png"}}}});
             data=QJsonDocument(QJsonObject{{"data",refs}}).toJson();
         }else{
             if(path=="/api/reference_packs")++catalogRequests;
             QNetworkCookie cookie("session","public-test");cookie.setSecure(true);cookie.setPath("/");
             cookieJar()->setCookiesFromUrl({cookie},QUrl("https://www.proko.com/timer"));
             data=R"({"data":[{"free":true,"id":"pack","title":"Test set","images_count":105}]})";
+        }
+        if(isImage){
+            if(++imageRequests==1)firstImage=path;
+            if(denyAfterFirst){
+                status=imageRequests==1?200:403;
+                delay=imageRequests==1?5:50;
+            }
         }
         QByteArray range;
         if(split && isImage){
@@ -127,7 +137,34 @@ void OnlineTests::prokoEntirePackReadsEveryPage(){
     sources.selectProvider("proko");QTRY_VERIFY(!sources.busy());sources.importImages("pack",0,true);
     QTRY_VERIFY_WITH_TIMEOUT(!sources.busy(),10000);
     QCOMPARE(sources.requested(),105);QCOMPARE(sources.completed(),105);QVERIFY2(sources.error().isEmpty(),qPrintable(sources.error()));
-    QCOMPARE(network.attempts.value("/api/timer_tools/test-tool/images"),3);
+    QCOMPARE(network.attempts.value("/api/timer_tools/test-tool/images"),14);
+}
+void OnlineTests::prokoDenialStopsPackAndKeepsCompletedImages(){
+    QTemporaryDir dir;
+    QString first;
+    const QVariantList sets{QVariantMap{{"id","pack"},{"name","Test set"},{"imageCount",105}}};
+    {
+        TestNetwork network;
+        network.denyAfterFirst=true;
+        DownloadQueue queue(dir.path(),nullptr,&network);
+        QVERIFY(queue.download("proko",sets,0));
+        QTRY_VERIFY_WITH_TIMEOUT(!queue.running(),5000);
+        QVERIFY(queue.error().contains("403"));
+        QCOMPARE(queue.completed(),1);
+        QVERIFY(network.imageRequests<=3);
+        QCOMPARE(queue.savedSets().size(),1);
+        const auto saved=queue.savedSets().first().toMap();
+        QVERIFY(saved.value("partial").toBool());
+        QVERIFY(!saved.value("fullPack").toBool());
+        first=network.firstImage;
+    }
+    TestNetwork resumed;
+    DownloadQueue queue(dir.path(),nullptr,&resumed);
+    QVERIFY(queue.download("proko",sets,0));
+    QTRY_VERIFY_WITH_TIMEOUT(!queue.running(),10000);
+    QCOMPARE(queue.completed(),105);
+    QCOMPARE(resumed.attempts.value(first),0);
+    QVERIFY(queue.savedSets().first().toMap().value("fullPack").toBool());
 }
 void OnlineTests::randomSourcesRejectEntirePack(){
     QTemporaryDir dir;TestNetwork network;DownloadQueue queue(dir.path(),nullptr,&network);

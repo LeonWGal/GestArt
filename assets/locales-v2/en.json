@@ -346,6 +346,7 @@
   "Cannot save images. Check free space and folder access.": "Cannot save images. Check free space and folder access.",
   "The download is too large. Choose fewer images.": "The download is too large. Choose fewer images.",
   "No images could be downloaded. Try again or open the source website.": "No images could be downloaded. Try again or open the source website.",
+  "Proko denied the file request (HTTP 403). Wait and resume the download later.": "Proko denied the file request (HTTP 403). Wait and resume the download later.",
   "Some images could not be downloaded.": "Some images could not be downloaded.",
   "References downloaded. They will be added when you leave the session.": "References downloaded. They will be added when you leave the session.",
   "Websites": "Websites",

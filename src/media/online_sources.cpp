@@ -23,6 +23,9 @@ namespace {
 constexpr qint64 MetadataLimit=8*1024*1024,ImageLimit=24*1024*1024,JobLimit=256*1024*1024;
 QJsonObject object(const QByteArray& data){return QJsonDocument::fromJson(data).object();}
 QString nameFor(const QString& id){return id=="quickposes"?"Quickposes":id=="proko"?"Proko":id=="poselibrary"?"Pose Library":"SketchDaily";}
+QString referenceHash(const QString& provider,const QString& id){
+    return QString::fromLatin1(QCryptographicHash::hash((provider+":"+id).toUtf8(),QCryptographicHash::Sha256).toHex());
+}
 QString identifier(const QJsonValue& v){return v.isString()?v.toString():v.isDouble()?QString::number(v.toInteger()):QString();}
 }
 OnlineSources::OnlineSources(QString directory,QObject* parent,QNetworkAccessManager* network):QObject(parent),directory_(std::move(directory)),network_(network?network:new QNetworkAccessManager(this)){
@@ -112,10 +115,26 @@ void OnlineSources::request(const QUrl& url,Callback done,const QJsonObject* bod
     const bool slowBackend=url.host()=="sajypjdlmwfemphcaqvi.supabase.co"&&!image;
     const bool prokoApi=url.host()=="www.proko.com";
     QNetworkRequest req(url);
+    if(prokoApi)req.setRawHeader("Connection","close");
     if(prokoApi || slowBackend || image)req.setAttribute(QNetworkRequest::Http2AllowedAttribute,false);
     req.setTransferTimeout(prokoApi?35000:slowBackend?25000:10000);req.setMaximumRedirectsAllowed(5);
     if(image && !parts && segmentedHosts_.contains(url.host())) parts=std::make_shared<Parts>();
-    constexpr int chunk=12288;
+    const bool prokoFile=image && url.host()=="files.proko.com";
+    const int chunk=prokoFile?14336:12288;
+    // A single large JPEG can require hundreds of requests on a stalled connection.
+    // Share the pacing clock across the entire job, including retries.
+    if(prokoFile && parts){
+        constexpr int interval=550;
+        if(prokoRangeClock_.isValid() && prokoRangeClock_.elapsed()<interval){
+            const auto generation=generation_;
+            const int delay=std::max(1,interval-int(prokoRangeClock_.elapsed()));
+            QTimer::singleShot(delay,this,[this,generation,url,done,attempt,parts,start]{
+                if(generation==generation_)request(url,done,nullptr,true,attempt,false,parts,start);
+            });
+            return;
+        }
+        prokoRangeClock_.start();
+    }
     if(parts){
         req.setRawHeader("Connection","close");
         req.setRawHeader("Range","bytes="+QByteArray::number(start)+"-"+QByteArray::number(start+chunk-1));
@@ -123,7 +142,7 @@ void OnlineSources::request(const QUrl& url,Callback done,const QJsonObject* bod
         if(!parts->validator.isEmpty())req.setRawHeader("If-Range",parts->validator);
     }
     req.setAttribute(QNetworkRequest::RedirectPolicyAttribute,QNetworkRequest::UserVerifiedRedirectPolicy);
-    req.setRawHeader("User-Agent","Mozilla/5.0 (compatible; GestArtUltimate/2.1.1; desktop reference importer)");
+    req.setRawHeader("User-Agent","Mozilla/5.0 (compatible; GestArtUltimate/2.1.2; desktop reference importer)");
     req.setRawHeader("Referer",website(provider_).toEncoded());
     req.setRawHeader("Accept",image?"image/*":"application/json,text/html,*/*");
     if(url.host()=="www.proko.com")req.setRawHeader("api-client-version",prokoVersion_.toUtf8());
@@ -139,7 +158,7 @@ void OnlineSources::request(const QUrl& url,Callback done,const QJsonObject* bod
     connect(deadline,&QTimer::timeout,response,&QNetworkReply::abort);
     connect(response,&QNetworkReply::redirected,this,[response,blockedRedirect](const QUrl& next){if(allowedUrl(next))response->redirectAllowed();else{*blockedRedirect=true;response->abort();}});
     connect(response,&QIODevice::readyRead,this,[response,limit,exceeded]{if(response->bytesAvailable()>limit){*exceeded=true;response->abort();}});
-    connect(response,&QNetworkReply::finished,this,[this,response,generation,url,done=std::move(done),image,exceeded,blockedRedirect,payload,hasBody,attempt,head,parts,start,chunk]{
+    connect(response,&QNetworkReply::finished,this,[this,response,generation,url,done=std::move(done),image,exceeded,blockedRedirect,payload,hasBody,attempt,head,parts,start,chunk,prokoFile,prokoApi]{
         replies_.remove(response);
         const auto status=response->attribute(QNetworkRequest::HttpStatusCodeAttribute).toInt();
         const auto networkError=response->error();const auto data=response->isOpen()?response->readAll():QByteArray{};response->deleteLater();
@@ -157,16 +176,33 @@ void OnlineSources::request(const QUrl& url,Callback done,const QJsonObject* bod
             request(url,std::move(done),nullptr,true,0,false,std::make_shared<Parts>());
             return;
         }
+        if(prokoFile && status==403){
+            qWarning()<<"Proko HTTP 403"<<response->rawHeader("Server")<<response->rawHeader("X-Cache")
+                      <<"Retry-After"<<response->rawHeader("Retry-After")<<"offset"<<start;
+            fail("Proko denied the file request (HTTP 403). Wait and resume the download later.");
+            return;
+        }
         if(*exceeded||data.size()>(image?ImageLimit:MetadataLimit)||networkError!=QNetworkReply::NoError||status<200||status>=300){
-            const bool transient=(parts && interrupted)||status==408||status==429||status>=500||(status==0&&networkError!=QNetworkReply::ContentAccessDenied);
+            if(prokoApi)qWarning()<<"Proko API"<<url.path().section('/',-1)<<status<<networkError<<"attempt"<<attempt;
+            const bool transient=((parts || prokoApi) && interrupted)||status==408||status==429||status>=500||(status==0&&networkError!=QNetworkReply::ContentAccessDenied);
             // Creating a Proko timer/session is a mutation; retry only reads and read-only RPCs.
             const bool retryable=!hasBody||url.path().contains("/functions/v1/")||url.path().endsWith("/Next");
             // Preserve verified bytes during a short outage without retrying a rejected range.
-            const int retries=parts && interrupted && (status==0 || status==206)?4:1;
+            const bool stalledRange=parts && interrupted && (status==0 || status==206);
+            // Do not keep opening connections through a sustained outage.
+            // Retain already verified chunks while the server is unreachable.
+            static constexpr int prokoDelays[]={2000,15000,180000,300000,300000};
+            const int retries=stalledRange?(prokoFile?int(std::size(prokoDelays)):4):1;
+            if(prokoFile)qWarning()<<"Proko transfer"<<status<<networkError<<"offset"<<start<<"attempt"<<attempt;
             if(transient&&retryable&&!*exceeded&&!*blockedRedirect&&attempt<retries){
                 bool ok=false;int delay=response->rawHeader("Retry-After").toInt(&ok)*1000;
                 delay=ok?std::clamp(delay,500,5000):(750<<attempt);
+                if(prokoFile && stalledRange)delay=prokoDelays[attempt];
                 QTimer::singleShot(delay,this,[this,generation,url,done,image,payload,hasBody,attempt,head,parts,start]{if(generation==generation_)request(url,done,hasBody?&payload:nullptr,image,attempt+1,head,parts,start);});return;
+            }
+            if(prokoFile && stalledRange){
+                fail("Could not connect. Check your connection and try again.");
+                return;
             }
             if(image){if(parts)parts->finished=true;++failed_;imageDone();return;}
             fail(status==401||status==403?"This source requires access on its website.":"Could not connect. Check your connection and try again.");return;
@@ -181,6 +217,7 @@ void OnlineSources::request(const QUrl& url,Callback done,const QJsonObject* bod
                end>=total || total>ImageLimit || end-start+1!=data.size() ||
                data.size()!=std::min<qint64>(chunk,total-start) ||
                (parts->total>=0 && (parts->total!=total || parts->validator!=validator))){
+                if(prokoFile)qWarning()<<"Proko inconsistent range"<<start<<first<<end<<total;
                 if(parts)parts->finished=true;
                 ++failed_;imageDone();return;
             }
@@ -194,7 +231,7 @@ void OnlineSources::request(const QUrl& url,Callback done,const QJsonObject* bod
             parts->received+=data.size();
             if(parts->received<total){
                 // Bound concurrency per image, even for very large packs.
-                const int parallelism=start==0?std::clamp(6/std::max(1,activeImages_),1,4):1;
+                const int parallelism=start==0?std::clamp((prokoFile?2:6)/std::max(1,activeImages_),1,4):1;
                 for(int i=0;i<parallelism && parts->next<total;++i){
                     const auto offset=parts->next;
                     parts->next+=chunk;
@@ -396,7 +433,7 @@ void OnlineSources::fetchPoseUrls(QJsonArray files,int offset){
         });
 }
 void OnlineSources::fetchProkoImages(const QString& base,int page){
-    const auto pageSize=std::min(100,requested_);
+    const auto pageSize=std::min(8,requested_);
     request(QUrl(base+"/images?per_page="+QString::number(pageSize)+"&page="+QString::number(page)+"&with=image,pack_title"),[this,base,page](const QByteArray& data){
         const auto values=object(data).value("data").toArray();
         const auto refs=parseReferences("proko",data);QSet<QString> ids;
@@ -427,6 +464,15 @@ void OnlineSources::fetchSketch(){
 void OnlineSources::acceptReferences(QList<Reference> references){
     if(references.isEmpty()){fail("No accessible images were returned. Open the source website.");return;}
     std::shuffle(references.begin(),references.end(),*QRandomGenerator::global());
+    if(wholePack_ && provider_=="proko"){
+        // Count completed images first when resuming a shuffled timer session.
+        QSet<QString> cached;
+        for(const auto& file:QDir(folder_).entryList(QDir::Files))
+            cached.insert(file.section('.',0,0));
+        std::stable_partition(references.begin(),references.end(),[&](const Reference& ref){
+            return cached.contains(referenceHash(provider_,ref.id));
+        });
+    }
     queue_=wholePack_?references:references.mid(0,requested_);
     requested_=queue_.size();emit changed();downloadNext();
 }
@@ -437,9 +483,9 @@ void OnlineSources::imageDone(){
 void OnlineSources::downloadNext(){
     if(!busy_||!importing_)return;
     if(!QDir().mkpath(folder_)){fail("Cannot save images. Check free space and folder access.");return;}
-    while(busy_&&importing_&&activeImages_<4&&index_<queue_.size()){
+    while(busy_&&importing_&&activeImages_<(provider_=="proko"?2:4)&&index_<queue_.size()){
         const auto reference=queue_[index_++];++activeImages_;
-        const auto hash=QString::fromLatin1(QCryptographicHash::hash((provider_+":"+reference.id).toUtf8(),QCryptographicHash::Sha256).toHex());
+        const auto hash=referenceHash(provider_,reference.id);
         const auto file=folder_+"/"+hash;
         auto record=[this,reference](const QString& filename){
             manifest_.append(QJsonObject{{"file",filename},{"provider",provider_},{"referenceId",reference.id},{"credit",setCredit_.isEmpty()?reference.credit:setCredit_+" · "+reference.credit},{"set",setName_},{"setId",setId_},{"filters",QJsonObject::fromVariantMap(filters_)},{"website",website(provider_).toString()}});

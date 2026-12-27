@@ -8,6 +8,7 @@ private slots:
     void cachedProkoCatalogKeepsTheAnonymousSession();
     void partialPacksCanResumeAfterRestart();
     void prokoEntirePackReadsEveryPage();
+    void prokoDenialStopsPackAndKeepsCompletedImages();
     void randomSourcesRejectEntirePack();
     void savedSetsAreDiscoveredWithoutQueueHistory();
     void aNewDownloadDoesNotRestartOldJobs();

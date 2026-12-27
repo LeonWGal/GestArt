@@ -346,6 +346,7 @@
   "Cannot save images. Check free space and folder access.": "تعذر حفظ الصور. تحقق من المساحة الفارغة ووصول المجلد.",
   "The download is too large. Choose fewer images.": "التنزيل كبير جداً. اختر صوراً أقل.",
   "No images could be downloaded. Try again or open the source website.": "تعذر تنزيل أي صور. حاول مرة أخرى أو افتح موقع المصدر.",
+  "Proko denied the file request (HTTP 403). Wait and resume the download later.": "رفض Proko طلب الملف (HTTP 403). انتظر ثم استأنف التنزيل لاحقًا.",
   "Some images could not be downloaded.": "تعذر تنزيل بعض الصور.",
   "References downloaded. They will be added when you leave the session.": "تم تنزيل المراجع. سيتم إضافتها عند مغادرة الجلسة.",
   "Websites": "المواقع الإلكترونية",

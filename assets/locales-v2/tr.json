@@ -346,6 +346,7 @@
   "Cannot save images. Check free space and folder access.": "Görseller kaydedilemiyor. Boş alanı ve klasör erişimini kontrol edin.",
   "The download is too large. Choose fewer images.": "İndirme boyutu çok büyük. Daha az görsel seçin.",
   "No images could be downloaded. Try again or open the source website.": "Hiçbir görsel indirilemedi. Tekrar deneyin veya kaynak web sitesini açın.",
+  "Proko denied the file request (HTTP 403). Wait and resume the download later.": "Proko dosya isteğini reddetti (HTTP 403). Bir süre bekleyip indirmeyi sürdürün.",
   "Some images could not be downloaded.": "Bazı görseller indirilemedi.",
   "References downloaded. They will be added when you leave the session.": "Referanslar indirildi. Oturumdan çıktığınızda eklenecekler.",
   "Websites": "Web siteleri",

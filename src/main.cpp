@@ -56,7 +56,7 @@ int main(int argc,char** argv){
     QGuiApplication application(argc,argv);
     QCoreApplication::setOrganizationName("LeonWGal");
     QCoreApplication::setApplicationName("GestArt Ultimate");
-    QCoreApplication::setApplicationVersion("2.1.1");
+    QCoreApplication::setApplicationVersion("2.1.2");
     QQuickStyle::setStyle("Basic");
     QFontDatabase::addApplicationFont(":/assets/fonts/Geist.ttf");
     QFontDatabase::addApplicationFont(":/assets/fonts/GeistMono.ttf");
@@ -83,6 +83,7 @@ int main(int argc,char** argv){
     parser.addOption({"online-test","Import public references into an isolated profile (QA)","provider"});
     parser.addOption({"online-during-session","Check deferred import while a session is active (QA)"});
     parser.addOption({"online-via-queue","Check the selected online source through the download flow (QA)"});
+    parser.addOption({"online-set","Exact set name for online QA","name"});
     parser.addOption({"online-count","Images for online QA","count","2"});
     parser.addOption({"benchmark","Run 100 navigation steps and exit"});
     parser.addOption({"size","Window size for QA, for example 800x600","size"});
@@ -154,8 +155,18 @@ int main(int argc,char** argv){
             }
             if(online.busy())return;
             if(!online.error().isEmpty()){qWarning().noquote()<<"Online QA:"<<online.error();application.exit(171);return;}
-            if(!*started&&!online.sets().isEmpty()){*started=true;QTimer::singleShot(0,&online,[&]{if(parser.isSet("online-via-queue"))downloads.download(online.provider(),{online.sets().first()},parser.value("online-count").toInt());
-                else online.importImages(online.sets().first().toMap().value("id").toString(),parser.value("online-count").toInt());});}
+            if(!*started&&!online.sets().isEmpty()){*started=true;QTimer::singleShot(0,&online,[&]{
+                for(const auto& item:online.sets()){
+                    const auto set=item.toMap();
+                    if(parser.isSet("online-set") && set.value("name").toString()!=parser.value("online-set"))continue;
+                    const int count=parser.value("online-count").toInt();
+                    qInfo()<<"Online QA: catalog size"<<set.value("imageCount").toInt();
+                    if(parser.isSet("online-via-queue"))downloads.download(online.provider(),{item},count);
+                    else online.importImages(set.value("id").toString(),count);
+                    return;
+                }
+                application.exit(175);
+            });}
         });
         auto importedCheck=[&,sessionAnchor](const QString& folder,const QString& name,int count){
             if(parser.isSet("online-during-session")){
@@ -179,7 +190,7 @@ int main(int argc,char** argv){
             });
         }
         QTimer::singleShot(500,&online,[&]{online.selectProvider(parser.value("online-test"));});
-        QTimer::singleShot(240000,&application,[&]{qWarning("Online QA timed out");application.exit(173);});
+        QTimer::singleShot(parser.value("online-count")=="0"?7200000:240000,&application,[&]{qWarning("Online QA timed out");application.exit(173);});
     }
     if(parser.isSet("online-preview-test")){
         auto started=std::make_shared<bool>(false);

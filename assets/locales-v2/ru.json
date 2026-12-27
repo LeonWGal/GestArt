@@ -346,6 +346,7 @@
   "Cannot save images. Check free space and folder access.": "Не удалось сохранить изображения. Проверьте свободное место и доступ к папке.",
   "The download is too large. Choose fewer images.": "Объём загрузки слишком большой. Выберите меньше изображений.",
   "No images could be downloaded. Try again or open the source website.": "Не удалось загрузить изображения. Повторите попытку или откройте сайт.",
+  "Proko denied the file request (HTTP 403). Wait and resume the download later.": "Proko отклонил запрос файла (HTTP 403). Подождите и возобновите загрузку позже.",
   "Some images could not be downloaded.": "Часть изображений не удалось загрузить.",
   "References downloaded. They will be added when you leave the session.": "Референсы загружены. Они появятся в коллекциях после выхода из сессии.",
   "Websites": "Сайты",

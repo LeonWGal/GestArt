@@ -11,6 +11,7 @@
 #include <memory>
 #include <QSet>
 #include <QTimer>
+#include <QElapsedTimer>
 #include <QDateTime>
 
 class OnlineSources : public QObject {
@@ -65,6 +66,7 @@ private:
         bool finished=false;
     };
     QSet<QString> segmentedHosts_;
+    QElapsedTimer prokoRangeClock_;
     void fetchPoseUrls(QJsonArray files,int offset);
     void request(const QUrl& url,Callback done,const QJsonObject* body=nullptr,bool image=false,int attempt=0,bool head=false,std::shared_ptr<Parts> parts={},qint64 start=0);
     void abortRequests();

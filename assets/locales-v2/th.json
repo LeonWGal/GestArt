@@ -346,6 +346,7 @@
   "Cannot save images. Check free space and folder access.": "ไม่สามารถบันทึกรูปภาพได้ ตรวจสอบพื้นที่ว่างและการเข้าถึงโฟลเดอร์",
   "The download is too large. Choose fewer images.": "การดาวน์โหลดมีขนาดใหญ่เกินไป เลือกรูปภาพให้น้อยลง",
   "No images could be downloaded. Try again or open the source website.": "ไม่สามารถดาวน์โหลดรูปภาพใดๆ ได้ ลองอีกครั้งหรือเปิดเว็บไซต์แหล่งที่มา",
+  "Proko denied the file request (HTTP 403). Wait and resume the download later.": "Proko ปฏิเสธคำขอไฟล์ (HTTP 403) โปรดรอสักครู่แล้วดาวน์โหลดต่อภายหลัง",
   "Some images could not be downloaded.": "ไม่สามารถดาวน์โหลดรูปภาพบางรูปได้",
   "References downloaded. They will be added when you leave the session.": "ดาวน์โหลดข้อมูลอ้างอิงแล้ว ข้อมูลจะถูกเพิ่มเมื่อคุณออกจากเซสชัน",
   "Websites": "เว็บไซต์",

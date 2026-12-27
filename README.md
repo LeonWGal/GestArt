@@ -1,4 +1,4 @@
-# GestArt Ultimate 2.1.1
+# GestArt Ultimate 2.1.2
 
 [English](README.md) · [Русский](README.ru.md)
 
@@ -10,9 +10,9 @@ offline, without a GestArt account.
 The **ultimate** branch contains the C++20 and Qt Quick version.
 The previous version is preserved in the [old branch](https://github.com/LeonWGal/GestArt/tree/old).
 
-**Version 2.1.1 fixes downloads from all four sites.** [Download for Windows x64](#download-and-start).
+**Version 2.1.2 improves Proko downloads.** [Download for Windows x64](#download-and-start).
 
-GestArt now uses Proko’s current free pack catalog and guest sessions, and requests temporary image links from Pose Library. If an image transfer from any of the four sites stalls, GestArt retries in small, verified parts. This can take longer on unstable connections.
+If a transfer stalls, GestArt waits and retries the missing part. If Proko denies the request (HTTP 403), wait and retry the same pack in the same folder. Completed images stay in your library. We verified all 28 images in Anatomy Reference Sampler and confirmed that importing it again preserves existing files.
 
 **New in 2.1.0** — [view ZIP and RAR archives](#view-zip-and-rar-archives) without extracting files to disk.
 
@@ -78,7 +78,7 @@ Ultimate continues the drawing practice app. The timer, breaks, grid, image
 effects, and support for your own images remain part of each session.
 The main differences from version 0.9.8 are:
 
-| Feature | GestArt 0.9.8 | GestArt Ultimate 2.1.1 |
+| Feature | GestArt 0.9.8 | GestArt Ultimate 2.1.2 |
 | --- | --- | --- |
 | App foundation | Python and PyQt6 | C++20 and Qt Quick |
 | Reference sources | Local folders | Local folders and downloads from Quickposes, Proko, Pose Library, and SketchDaily |
@@ -92,13 +92,13 @@ strings appear in English.
 
 ## Download and start
 
-These **2.1.1** builds run on **Windows 10 (1809+) / Windows 11 x64**:
+These **2.1.2** builds run on **Windows 10 (1809+) / Windows 11 x64**:
 
 | File | How to start |
 | --- | --- |
-| [Portable EXE](https://github.com/LeonWGal/GestArt/releases/download/ultimate-v2.1.1/GestArt-Ultimate-2.1.1-windows-x64-portable.exe) | Save it in a writable folder and open it. No installation is needed. |
-| [Portable ZIP](https://github.com/LeonWGal/GestArt/releases/download/ultimate-v2.1.1/GestArt-Ultimate-2.1.1-windows-x64-portable.zip) | Extract the entire archive and open `Start.cmd`. |
-| [SHA-256](https://github.com/LeonWGal/GestArt/releases/download/ultimate-v2.1.1/SHA256SUMS.txt) | Compare the checksum for your download. |
+| [Portable EXE](https://github.com/LeonWGal/GestArt/releases/download/ultimate-v2.1.2/GestArt-Ultimate-2.1.2-windows-x64-portable.exe) | Save it in a writable folder and open it. No installation is needed. |
+| [Portable ZIP](https://github.com/LeonWGal/GestArt/releases/download/ultimate-v2.1.2/GestArt-Ultimate-2.1.2-windows-x64-portable.zip) | Extract the entire archive and open `Start.cmd`. |
+| [SHA-256](https://github.com/LeonWGal/GestArt/releases/download/ultimate-v2.1.2/SHA256SUMS.txt) | Compare the checksum for your download. |
 
 The portable EXE includes the app and its libraries. On first launch, it
 extracts the libraries to a local cache. This launcher requires .NET Framework

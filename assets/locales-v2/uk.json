@@ -346,6 +346,7 @@
   "Cannot save images. Check free space and folder access.": "Неможливо зберегти зображення. Перевірте вільний простір і доступ до папки.",
   "The download is too large. Choose fewer images.": "Завантаження занадто велике. Виберіть менше зображень.",
   "No images could be downloaded. Try again or open the source website.": "Не вдалося завантажити жодного зображення. Спробуйте знову або відкрийте вебсайт джерела.",
+  "Proko denied the file request (HTTP 403). Wait and resume the download later.": "Proko відхилив запит файлу (HTTP 403). Зачекайте й відновіть завантаження пізніше.",
   "Some images could not be downloaded.": "Деякі зображення не вдалося завантажити.",
   "References downloaded. They will be added when you leave the session.": "Референси завантажено. Їх буде додано, коли ви залишите сесію.",
   "Websites": "Вебсайти",

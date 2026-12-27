@@ -346,6 +346,7 @@
   "Cannot save images. Check free space and folder access.": "Không thể lưu hình ảnh. Kiểm tra dung lượng trống và quyền truy cập thư mục.",
   "The download is too large. Choose fewer images.": "Tệp tải xuống quá lớn. Hãy chọn ít hình ảnh hơn.",
   "No images could be downloaded. Try again or open the source website.": "Không thể tải xuống hình ảnh nào. Thử lại hoặc mở trang web của nguồn.",
+  "Proko denied the file request (HTTP 403). Wait and resume the download later.": "Proko đã từ chối yêu cầu tệp (HTTP 403). Vui lòng chờ và tiếp tục tải xuống sau.",
   "Some images could not be downloaded.": "Không thể tải xuống một số hình ảnh.",
   "References downloaded. They will be added when you leave the session.": "Đã tải xuống tài liệu tham khảo. Chúng sẽ được thêm khi bạn rời khỏi phiên.",
   "Websites": "Trang web",

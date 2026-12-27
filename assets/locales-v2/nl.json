@@ -346,6 +346,7 @@
   "Cannot save images. Check free space and folder access.": "Kan afbeeldingen niet opslaan. Controleer de vrije schijfruimte en maptoegang.",
   "The download is too large. Choose fewer images.": "De download is te groot. Kies minder afbeeldingen.",
   "No images could be downloaded. Try again or open the source website.": "Er konden geen afbeeldingen worden gedownload. Probeer het opnieuw of open de bronwebsite.",
+  "Proko denied the file request (HTTP 403). Wait and resume the download later.": "Proko heeft de bestandsaanvraag geweigerd (HTTP 403). Wacht even en hervat de download later.",
   "Some images could not be downloaded.": "Sommige afbeeldingen konden niet worden gedownload.",
   "References downloaded. They will be added when you leave the session.": "Referenties gedownload. Ze worden toegevoegd wanneer je de sessie verlaat.",
   "Websites": "Websites",

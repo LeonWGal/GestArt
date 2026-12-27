@@ -346,6 +346,7 @@
   "Cannot save images. Check free space and folder access.": "無法儲存圖片。請檢查可用空間與資料夾存取權限。",
   "The download is too large. Choose fewer images.": "下載內容過大。請選擇較少數量的圖片。",
   "No images could be downloaded. Try again or open the source website.": "無法下載任何圖片。請再試一次或開啟來源網站。",
+  "Proko denied the file request (HTTP 403). Wait and resume the download later.": "Proko 拒絕了檔案請求 (HTTP 403)。請稍後繼續下載。",
   "Some images could not be downloaded.": "部分圖片無法下載。",
   "References downloaded. They will be added when you leave the session.": "參考圖已下載。當您離開會話時將會新增它們。",
   "Websites": "網站",

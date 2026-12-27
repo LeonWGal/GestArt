@@ -346,6 +346,7 @@
   "Cannot save images. Check free space and folder access.": "Tidak dapat menyimpan gambar. Periksa ruang kosong dan akses folder.",
   "The download is too large. Choose fewer images.": "Unduhan terlalu besar. Pilih lebih sedikit gambar.",
   "No images could be downloaded. Try again or open the source website.": "Tidak ada gambar yang dapat diunduh. Coba lagi atau buka situs web sumber.",
+  "Proko denied the file request (HTTP 403). Wait and resume the download later.": "Proko menolak permintaan berkas (HTTP 403). Tunggu dan lanjutkan unduhan nanti.",
   "Some images could not be downloaded.": "Beberapa gambar tidak dapat diunduh.",
   "References downloaded. They will be added when you leave the session.": "Referensi telah diunduh. Referensi akan ditambahkan saat Anda meninggalkan sesi.",
   "Websites": "Situs web",

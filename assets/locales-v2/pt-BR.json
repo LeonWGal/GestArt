@@ -346,6 +346,7 @@
   "Cannot save images. Check free space and folder access.": "Não é possível salvar as imagens. Verifique o espaço livre e o acesso à pasta.",
   "The download is too large. Choose fewer images.": "O download é muito grande. Escolha menos imagens.",
   "No images could be downloaded. Try again or open the source website.": "Nenhuma imagem pôde ser baixada. Tente novamente ou abra o site da fonte.",
+  "Proko denied the file request (HTTP 403). Wait and resume the download later.": "O Proko recusou a solicitação do arquivo (HTTP 403). Aguarde e retome o download mais tarde.",
   "Some images could not be downloaded.": "Algumas imagens não puderam ser baixadas.",
   "References downloaded. They will be added when you leave the session.": "Referências baixadas. Elas serão adicionadas quando você sair da sessão.",
   "Websites": "Sites",

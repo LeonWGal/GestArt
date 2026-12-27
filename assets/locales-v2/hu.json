@@ -346,6 +346,7 @@
   "Cannot save images. Check free space and folder access.": "A képeket nem sikerült menteni. Ellenőrizd a szabad helyet és a mappa jogosultságait.",
   "The download is too large. Choose fewer images.": "A letöltés túl nagy. Válassz kevesebb képet.",
   "No images could be downloaded. Try again or open the source website.": "Nem sikerült képeket letölteni. Próbáld újra, vagy nyisd meg a forrás webhelyét.",
+  "Proko denied the file request (HTTP 403). Wait and resume the download later.": "A Proko elutasította a fájlkérést (HTTP 403). Várjon, majd folytassa a letöltést.",
   "Some images could not be downloaded.": "Néhány képet nem sikerült letölteni.",
   "References downloaded. They will be added when you leave the session.": "Hivatkozások letöltve. A munkamenet elhagyásakor lesznek hozzáadva.",
   "Websites": "Webhelyek",

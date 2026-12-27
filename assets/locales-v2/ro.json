@@ -346,6 +346,7 @@
   "Cannot save images. Check free space and folder access.": "Imaginile nu pot fi salvate. Verificați spațiul liber și accesul la folder.",
   "The download is too large. Choose fewer images.": "Descărcarea este prea mare. Alegeți mai puțin imagini.",
   "No images could be downloaded. Try again or open the source website.": "Nicio imagine nu a putut fi descărcată. Încercați din nou sau deschideți site-ul sursei.",
+  "Proko denied the file request (HTTP 403). Wait and resume the download later.": "Proko a refuzat cererea de fișier (HTTP 403). Așteaptă și reia descărcarea mai târziu.",
   "Some images could not be downloaded.": "Unele imagini nu au putut fi descărcate.",
   "References downloaded. They will be added when you leave the session.": "Referințe descărcate. Vor fi adăugate când părăsiți sesiunea.",
   "Websites": "Site web",

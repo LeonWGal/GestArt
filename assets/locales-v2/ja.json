@@ -346,6 +346,7 @@
   "Cannot save images. Check free space and folder access.": "画像を保存できません。空き容量とフォルダのアクセス権を確認してください。",
   "The download is too large. Choose fewer images.": "ダウンロードサイズが大きすぎます。画像の数を減らしてください。",
   "No images could be downloaded. Try again or open the source website.": "画像をダウンロードできませんでした。もう一度試すか、ソースのウェブサイトを開いてください。",
+  "Proko denied the file request (HTTP 403). Wait and resume the download later.": "Proko がファイルのリクエストを拒否しました (HTTP 403)。しばらく待ってからダウンロードを再開してください。",
   "Some images could not be downloaded.": "一部の画像をダウンロードできませんでした。",
   "References downloaded. They will be added when you leave the session.": "リファレンスがダウンロードされました。セッションを終了すると追加されます。",
   "Websites": "ウェブサイト",

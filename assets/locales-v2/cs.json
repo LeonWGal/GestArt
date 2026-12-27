@@ -346,6 +346,7 @@
   "Cannot save images. Check free space and folder access.": "Obrázky nelze uložit. Zkontrolujte volné místo a přístup ke složce.",
   "The download is too large. Choose fewer images.": "Stahování je příliš velké. Vyberte méně obrázků.",
   "No images could be downloaded. Try again or open the source website.": "Nepodařilo se stáhnout žádné obrázky. Zkuste to znovu nebo otevřete web zdroje.",
+  "Proko denied the file request (HTTP 403). Wait and resume the download later.": "Proko odmítlo požadavek na soubor (HTTP 403). Počkejte a později obnovte stahování.",
   "Some images could not be downloaded.": "Některé obrázky se nepodařilo stáhnout.",
   "References downloaded. They will be added when you leave the session.": "Reference staženy. Budou přidány, až opustíte relaci.",
   "Websites": "Web weby",
