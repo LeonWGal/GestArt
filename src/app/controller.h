@@ -2,6 +2,7 @@
 #include "domain/session.h"
 #include "domain/countdown.h"
 #include "media/catalog.h"
+#include "media/archives.h"
 #include "media/image_provider.h"
 #include "storage/store.h"
 #include "ui/localization.h"
@@ -35,6 +36,7 @@ class Controller : public QObject {
     Q_PROPERTY(bool scanning READ scanning NOTIFY catalogChanged)
     Q_PROPERTY(int imageCount READ imageCount NOTIFY catalogChanged)
     Q_PROPERTY(QString currentImage READ currentImage NOTIFY imageChanged)
+    Q_PROPERTY(bool archiveMember READ archiveMember NOTIFY imageChanged)
     Q_PROPERTY(QString currentPath READ currentPath NOTIFY imageChanged)
     Q_PROPERTY(QString fileName READ fileName NOTIFY imageChanged)
     Q_PROPERTY(QSize imagePixelSize READ imagePixelSize NOTIFY imageMetadataChanged)
@@ -78,7 +80,7 @@ public:
     void setWindow(QQuickWindow* window);
     QAbstractItemModel* catalog(){return &filter_;}
     QString appVersion()const{return QCoreApplication::applicationVersion();}
-    QString imageFilter()const{return i18n_->s("Images")+" (*."+CatalogScanner::extensions().join(" *.")+")";}
+    QString imageFilter()const{return i18n_->s("Images")+" (*."+CatalogScanner::extensions().join(" *.")+" *.zip *.rar)";}
     bool softwareRenderer()const{return window_ && window_->rendererInterface()->graphicsApi()==QSGRendererInterface::Software;}
     QVariantMap settings()const{return settings_;}
     QVariantList recentSources()const{return settings_.value("recent_sources").toList();}
@@ -95,6 +97,7 @@ public:
     bool scanning()const{return scanning_;}
     int imageCount()const{return model_.rowCount();}
     QString currentImage()const{return currentImage_;}
+    bool archiveMember()const{return Archives::isMember(currentPath_);}
     QString currentPath()const{return currentPath_;}
     QString fileName()const{return QFileInfo(currentPath_).fileName();}
     QSize imagePixelSize()const{return imagePixelSize_;}

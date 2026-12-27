@@ -1,13 +1,20 @@
 #include "heif_decoder.h"
+#include "archives.h"
 #include <QFile>
 #include <QColorSpace>
 #include <memory>
 #include <mutex>
 #include <libheif/heif.h>
 
+static QByteArray heifInput(const QString& path){
+    if(Archives::isMember(path))return Archives::read(path);
+    QFile file(path);
+    if(!file.open(QIODevice::ReadOnly)||file.size()>256ll*1024*1024)return {};
+    return file.readAll();
+}
+
 QSize heifNaturalSize(const QString& path){
-    QFile file(path);if(!file.open(QIODevice::ReadOnly)||file.size()>256ll*1024*1024)return {};
-    const auto bytes=file.readAll();
+    const auto bytes=heifInput(path);if(bytes.isEmpty())return {};
     std::unique_ptr<heif_context,decltype(&heif_context_free)> context(heif_context_alloc(),heif_context_free);
     if(!context || heif_context_read_from_memory_without_copy(context.get(),bytes.data(),size_t(bytes.size()),nullptr).code!=heif_error_Ok)return {};
     heif_image_handle* raw=nullptr;
@@ -20,10 +27,8 @@ QImage decodeHeif(const QString& path,QSize requested,QString* error){
     // Bound concurrent native decoder working buffers in addition to the byte cache.
     static std::mutex decodeMutex;
     std::lock_guard lock(decodeMutex);
-    QFile file(path);
-    if(!file.open(QIODevice::ReadOnly)){if(error)*error=file.errorString();return {};}
-    if(file.size()>256ll*1024*1024){if(error)*error="HEIF file exceeds the input budget";return {};}
-    const QByteArray bytes=file.readAll();
+    const QByteArray bytes=heifInput(path);
+    if(bytes.isEmpty()){if(error)*error="Cannot read HEIF data";return {};}
     std::unique_ptr<heif_context,decltype(&heif_context_free)> context(heif_context_alloc(),heif_context_free);
     if(!context){if(error)*error="Cannot allocate HEIF context";return {};}
     heif_context_set_max_decoding_threads(context.get(),2);

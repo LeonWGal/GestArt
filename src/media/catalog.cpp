@@ -1,4 +1,5 @@
 #include "catalog.h"
+#include "archives.h"
 #include "collections.h"
 #include <QtConcurrent>
 #include <QDirIterator>
@@ -89,14 +90,25 @@ quint64 CatalogScanner::scan(const QStringList& sources) {
             if (pending.isEmpty() || token->load()) return;
             emit batch(generation, pending); pending.clear(); interval.restart();
         };
+        auto append = [&](const QString& path,const QString& name,qint64 bytes) {
+            pending.append({path,name,imageSource(path),bytes});
+            ++count;
+            if (pending.size() >= 256 || interval.elapsed() >= 100) flush();
+        };
         auto add = [&](const QFileInfo& info) {
-            if (!info.isFile() || info.isSymLink() || !extensions().contains(info.suffix().toLower())) return;
+            if (!info.isFile() || info.isSymLink()) return;
+            const bool archive=Archives::isContainer(info.fileName());
+            if (!archive && !extensions().contains(info.suffix().toLower())) return;
             const QString path = info.absoluteFilePath();
             if (visited.contains(path)) return;
             visited.insert(path);
             if (!info.isReadable()) { if (warnings.size() < 20) warnings.append(path); return; }
-            pending.append({path, info.fileName(), imageSource(path), info.size()}); ++count;
-            if (pending.size() >= 256 || interval.elapsed() >= 100) flush();
+            if (!archive) { append(path,info.fileName(),info.size()); return; }
+            const int before=count;
+            const bool complete=Archives::scan(path,*token,[&](const QString& member,const QString& name,qint64 bytes){
+                if (extensions().contains(QFileInfo(name).suffix().toLower())) append(member,name,bytes);
+            });
+            if ((!complete || count==before) && warnings.size()<20) warnings.append(path);
         };
         for (const auto& source : sources) {
             if (token->load()) break;

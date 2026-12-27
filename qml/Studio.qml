@@ -115,7 +115,7 @@ Item {
             Text {text:Theme.t("Choose your references. Set a rhythm.\nFocus on what you see.");color:Theme.muted;font.pixelSize:14;lineHeight:1.4;Layout.fillWidth:true;horizontalAlignment:Text.AlignHCenter;wrapMode:Text.WordWrap}
             RowLayout {Layout.alignment:Qt.AlignHCenter;Layout.topMargin:8;spacing:8
                 LobeButton {primary:true;text:Theme.t("Select folder");iconName:"folder-plus";onClicked:root.addFolder()}
-                LobeButton {visible:!root.compact;text:Theme.t("Select images");iconName:"image-plus";onClicked:root.addFiles()}
+                LobeButton {visible:!root.compact;text:Theme.t("Select images")+" · ZIP / RAR";iconName:"image-plus";onClicked:root.addFiles()}
             }
             Text {text:Theme.t("Or drag a folder or images here");color:Theme.subtle;font.pixelSize:12;Layout.fillWidth:true;wrapMode:Text.WordWrap;horizontalAlignment:Text.AlignHCenter}
         }

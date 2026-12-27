@@ -1,4 +1,6 @@
 #include "image_provider.h"
+#include "archives.h"
+#include <QBuffer>
 #include <QImageReader>
 #include <QColorSpace>
 #include <QFile>
@@ -38,11 +40,17 @@ void ImageCache::invalidate(const QString& path) {
 void ImageCache::clear() { std::lock_guard lock(mutex); entries.clear(); lru.clear(); used = 0; }
 qint64 ImageCache::bytes() const { std::lock_guard lock(mutex); return used; }
 QSize imageNaturalSize(const QString& path) {
+    QBuffer buffer;
+    if (Archives::isMember(path)) {
+        buffer.setData(Archives::read(path));
+        if (buffer.size()==0) return {};
+        buffer.open(QIODevice::ReadOnly);
+    }
 #ifdef GESTART_HAS_HEIF
     if(path.endsWith(".heic",Qt::CaseInsensitive)||path.endsWith(".heif",Qt::CaseInsensitive))return heifNaturalSize(path);
 #endif
-    if(path.endsWith(".svg",Qt::CaseInsensitive)||path.endsWith(".svgz",Qt::CaseInsensitive))return QSvgRenderer(path).defaultSize();
-    QImageReader reader(path);QSize size=reader.size();
+    if(path.endsWith(".svg",Qt::CaseInsensitive)||path.endsWith(".svgz",Qt::CaseInsensitive))return buffer.isOpen()?QSvgRenderer(buffer.data()).defaultSize():QSvgRenderer(path).defaultSize();
+    QImageReader reader; if(buffer.isOpen())reader.setDevice(&buffer);else reader.setFileName(path);QSize size=reader.size();
     if(reader.transformation().testFlag(QImageIOHandler::TransformationRotate90))size.transpose();
     return size;
 }
@@ -55,14 +63,19 @@ QImage grayscaleImage(QImage image) {
     return image;
 }
 QImage decodeImage(const QString& path, QSize requested, QString* error) {
-    if (!QFileInfo::exists(path)) { if (error) *error = "File does not exist"; return {}; }
+    QBuffer buffer;
+    if (Archives::isMember(path)) {
+        buffer.setData(Archives::read(path));
+        if (!buffer.size()) { if(error)*error="Cannot read archive member"; return {}; }
+        buffer.open(QIODevice::ReadOnly);
+    } else if (!QFileInfo::exists(path)) { if (error) *error = "File does not exist"; return {}; }
     if (!requested.isValid() || requested.isEmpty()) requested = {1920,1080};
     requested = requested.boundedTo({8192,8192});
 #ifdef GESTART_HAS_HEIF
     if(path.endsWith(".heic",Qt::CaseInsensitive)||path.endsWith(".heif",Qt::CaseInsensitive))return decodeHeif(path,requested,error);
 #endif
     if (path.endsWith(".svg",Qt::CaseInsensitive) || path.endsWith(".svgz",Qt::CaseInsensitive)) {
-        QSvgRenderer svg(path);
+        QSvgRenderer svg; if(buffer.isOpen())svg.load(buffer.data());else svg.load(path);
         if (!svg.isValid()) { if(error) *error = "Invalid SVG"; return {}; }
         QSize natural = svg.defaultSize(); if (!natural.isValid()) natural = {800,600};
         const QSize target = natural.scaled(requested, Qt::KeepAspectRatio);
@@ -70,7 +83,7 @@ QImage decodeImage(const QString& path, QSize requested, QString* error) {
         QPainter painter(&result); svg.render(&painter); painter.end();
         result.setColorSpace(QColorSpace::SRgb); return result;
     }
-    QImageReader reader(path);
+    QImageReader reader; if(buffer.isOpen())reader.setDevice(&buffer);else reader.setFileName(path);
     reader.setAutoTransform(true);
     const QSize natural = reader.size();
     if (natural.isValid()) {
@@ -92,7 +105,7 @@ public:
     void run() {
         const auto parts = id_.split('/');
         const QString path = QString::fromUtf8(QByteArray::fromBase64(parts.value(0).toLatin1(), QByteArray::Base64UrlEncoding));
-        const QString key = path + '\n' + QString::number(QFileInfo(path).lastModified().toMSecsSinceEpoch()) + '\n' + QString::number(size_.width()) + 'x' + QString::number(size_.height());
+        const QString key = path + '\n' + QString::number(QFileInfo(Archives::container(path)).lastModified().toMSecsSinceEpoch()) + '\n' + QString::number(size_.width()) + 'x' + QString::number(size_.height());
         if (!cancelled_) {
             image_ = cache_->get(key);
             if (image_.isNull()) {

@@ -4,6 +4,7 @@
 #include <QImage>
 #include <QSqlQuery>
 #include "media/catalog.h"
+#include "media/archives.h"
 #include "media/collections.h"
 #include "media/image_provider.h"
 #include "storage/store.h"
@@ -20,6 +21,44 @@
 class IntegrationTests : public QObject {
     Q_OBJECT
 private slots:
+    void archiveReadOnly_data(){
+        QTest::addColumn<QString>("archive");
+        for (const QString name : {"references.zip","references4.rar","references5.rar"})
+            QTest::newRow(qPrintable(name)) << name;
+    }
+    void archiveReadOnly(){
+        QFETCH(QString,archive);
+        QTemporaryDir directory;
+        const QString path=directory.filePath("Набор "+archive);
+        QVERIFY(QFile::copy(QString(GESTART_FIXTURE_DIR)+"/"+archive,path));
+        auto contents=[&] { QFile f(path); return f.open(QIODevice::ReadOnly)?f.readAll():QByteArray{}; };
+        const auto before=contents();
+        CatalogScanner scanner;
+        QVector<MediaEntry> entries;
+        connect(&scanner,&CatalogScanner::batch,this,[&](quint64,QVector<MediaEntry> batch){ entries+=batch; });
+        QSignalSpy finished(&scanner,&CatalogScanner::finished);
+        scanner.scan({path,directory.path()});
+        QVERIFY(finished.wait(5000));
+        QCOMPARE(entries.size(),2);
+        QVERIFY(entries.first().path!=entries.last().path);
+        QSet<QRgb> colors;
+        for (const auto& entry:entries) {
+            QVERIFY(Archives::isMember(entry.path));
+            QCOMPARE(Archives::container(entry.path),path);
+            QVERIFY(pathInSources(entry.path,{path}));
+            QVERIFY(pathInSources(entry.path,{directory.path()}));
+            QCOMPARE(imageNaturalSize(entry.path),QSize(4,3));
+            const auto image=decodeImage(entry.path,{4,3});
+            QCOMPARE(image.size(),QSize(4,3));
+            colors.insert(image.pixel(0,0));
+        }
+        QCOMPARE(colors.size(),2);
+        QVERIFY(!decodeImage(entries.first().path,{4,3}).isNull());
+        QCOMPARE(contents(),before);
+        QVERIFY(QFile::rename(path,path+".moved"));
+        QCOMPARE(QDir(directory.path()).entryList(QDir::Files).size(),1);
+    }
+
     void supportedCatalogsCompleteAndRetiredResourcesAbsent(){
         const auto read=[](const QString& path){QFile f(path);if(!f.open(QIODevice::ReadOnly))return QJsonObject{};return QJsonDocument::fromJson(f.readAll()).object();};
         const auto source=read(":/assets/locales-v2/en.json");QVERIFY(source.size()>=300);

@@ -55,7 +55,7 @@ ApplicationWindow {
 
     FolderDialog { id: folderDialog; title: Theme.t("Add folder"); onAccepted: {app.addFolder(selectedFolder);if(app.page==="studio")app.page="home"} }
 
-    FileDialog { id: filesDialog; title: Theme.t("Select images"); fileMode: FileDialog.OpenFiles; nameFilters: [app.imageFilter, Theme.t("All files")+" (*)"]; onAccepted: {app.loadFiles(selectedFiles);if(app.page==="studio")app.page="home"} }
+    FileDialog { id: filesDialog; title: Theme.t("Select images")+" · ZIP / RAR"; fileMode: FileDialog.OpenFiles; nameFilters: [app.imageFilter, "ZIP / RAR (*.zip *.rar)", Theme.t("All files")+" (*)"]; onAccepted: {app.loadFiles(selectedFiles);if(app.page==="studio")app.page="home"} }
 
     RowLayout {
 
@@ -266,7 +266,7 @@ ApplicationWindow {
 
     Connections { target: app; function onSettingsRequested() {sheet.section=window.nextSettingsSection;window.nextSettingsSection=0;sheet.open()} }
 
-    function requestTrash() {if(app.currentPath === "")return;if(app.settings.confirm_delete)trashDialog.open();else app.trashCurrent()}
+    function requestTrash() {if(app.archiveMember || app.currentPath === "")return;if(app.settings.confirm_delete)trashDialog.open();else app.trashCurrent()}
 
     Dialog {
 
@@ -330,11 +330,11 @@ ApplicationWindow {
 
     Shortcut { sequence: "Backspace"; enabled: window.mediaShortcutsEnabled; onActivated: {app.resetEffects();studio.resetView()} }
 
-    Shortcut { sequence: "O"; enabled: window.mediaShortcutsEnabled; onActivated: app.openCurrentFile() }
+    Shortcut { sequence: "O"; enabled: window.mediaShortcutsEnabled && !app.archiveMember; onActivated: app.openCurrentFile() }
 
     Shortcut { sequences: ["Ctrl+C","C"]; enabled: window.mediaShortcutsEnabled; onActivated: app.copyImage() }
 
-    Shortcut { sequence: "Delete"; enabled: window.mediaShortcutsEnabled; onActivated: window.requestTrash() }
+    Shortcut { sequence: "Delete"; enabled: window.mediaShortcutsEnabled && !app.archiveMember; onActivated: window.requestTrash() }
 
     Shortcut { sequence: "F11"; enabled:app.page!=="web"; onActivated: app.toggleFullscreen() }
 

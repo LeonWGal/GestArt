@@ -25,7 +25,7 @@ Drawer {
         RowLayout {Layout.fillWidth:true;spacing:8
             LobeButton {text:Theme.t("Add folder");font.pixelSize:12;leftPadding:8;rightPadding:8;Accessible.name:Theme.t("Add folder");iconName:"folder-plus";onClicked:sheet.addFolder()}
             IconButton {objectName:"collectionOnlineSources";iconName:"globe";hint:Theme.t("Online references");onClicked:{sheet.close();sheet.onlineSources()}}
-            IconButton {iconName:"image-plus";hint:Theme.t("Select images");onClicked:sheet.addFiles()}
+            IconButton {iconName:"image-plus";hint:Theme.t("Select images")+" · ZIP / RAR";onClicked:sheet.addFiles()}
             IconButton {visible:app.canUndoCollectionRemoval&&sheet.height<320;iconName:"undo-2";implicitWidth:28;implicitHeight:32;hint:Theme.t("Undo removal");onClicked:app.undoCollectionRemoval()}
             LobeButton {text:sheet.width<340?"":Theme.t("Start session");Accessible.name:Theme.t("Start session");primary:true;iconName:"play";Layout.fillWidth:true;enabled:app.sessionImageCount>0&&!app.scanning;onClicked:{app.startSession();sheet.close()}}
         }

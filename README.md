@@ -1,4 +1,4 @@
-# GestArt Ultimate 2.0.0
+# GestArt Ultimate 2.1.0
 
 [English](README.md) · [Русский](README.ru.md)
 
@@ -9,6 +9,8 @@ offline, without a GestArt account.
 
 The **ultimate** branch contains the C++20 and Qt Quick version.
 The previous version is preserved in the [old branch](https://github.com/LeonWGal/GestArt/tree/old).
+
+**New in 2.1.0** — [view ZIP and RAR archives](#view-zip-and-rar-archives) without extracting files to disk. [Download for Windows x64](#download-and-start).
 
 ## Watch the feature tour
 
@@ -52,7 +54,7 @@ Some translations are machine-generated. Missing translations appear in English.
 
 ## Screenshots
 
-In 2.0.0, the undertone sets the background and glass color. The accent highlights buttons and the upper rim of panels. Open **Settings → Appearance** to turn off glass or adjust session opacity and blur.
+The undertone sets the background and glass color. The accent highlights buttons and the upper rim of panels. Open **Settings → Appearance** to turn off glass or adjust session opacity and blur.
 
 | Cool slate · Lime | Ivory · Blue |
 | --- | --- |
@@ -72,7 +74,7 @@ Ultimate continues the drawing practice app. The timer, breaks, grid, image
 effects, and support for your own images remain part of each session.
 The main differences from version 0.9.8 are:
 
-| Feature | GestArt 0.9.8 | GestArt Ultimate 2.0.0 |
+| Feature | GestArt 0.9.8 | GestArt Ultimate 2.1.0 |
 | --- | --- | --- |
 | App foundation | Python and PyQt6 | C++20 and Qt Quick |
 | Reference sources | Local folders | Local folders and downloads from Quickposes, Proko, Pose Library, and SketchDaily |
@@ -86,13 +88,13 @@ strings appear in English.
 
 ## Download and start
 
-These **2.0.0** builds run on **Windows 10 (1809+) / Windows 11 x64**:
+These **2.1.0** builds run on **Windows 10 (1809+) / Windows 11 x64**:
 
 | File | How to start |
 | --- | --- |
-| [Portable EXE](https://github.com/LeonWGal/GestArt/releases/download/ultimate-v2.0.0/GestArt-Ultimate-2.0.0-windows-x64-portable.exe) | Save it in a writable folder and open it. No installation is needed. |
-| [Portable ZIP](https://github.com/LeonWGal/GestArt/releases/download/ultimate-v2.0.0/GestArt-Ultimate-2.0.0-windows-x64-portable.zip) | Extract the entire archive and open `Start.cmd`. |
-| [SHA-256](https://github.com/LeonWGal/GestArt/releases/download/ultimate-v2.0.0/SHA256SUMS.txt) | Compare the checksum for your download. |
+| [Portable EXE](https://github.com/LeonWGal/GestArt/releases/download/ultimate-v2.1.0/GestArt-Ultimate-2.1.0-windows-x64-portable.exe) | Save it in a writable folder and open it. No installation is needed. |
+| [Portable ZIP](https://github.com/LeonWGal/GestArt/releases/download/ultimate-v2.1.0/GestArt-Ultimate-2.1.0-windows-x64-portable.zip) | Extract the entire archive and open `Start.cmd`. |
+| [SHA-256](https://github.com/LeonWGal/GestArt/releases/download/ultimate-v2.1.0/SHA256SUMS.txt) | Compare the checksum for your download. |
 
 The portable EXE includes the app and its libraries. On first launch, it
 extracts the libraries to a local cache. This launcher requires .NET Framework
@@ -113,6 +115,12 @@ For details, see the [portable guide](docs/portable.md) in Russian.
 The timer starts after the image appears. Space pauses the session, and the
 arrow keys change references. Panels hide when the pointer leaves the window;
 timer and progress visibility follow your window settings.
+
+### View ZIP and RAR archives
+
+Drop an archive into the window or use **Collections → … → Select images · ZIP / RAR**. Folder scans also include archives in subfolders. Preview images or use them in a session. Archives are read-only. Delete and external open are disabled for members.
+
+GestArt indexes entries in the background and reads individual images into memory on demand. Seeking backwards in solid RAR archives can take longer. Nested archives, encrypted entries and images larger than 128 MiB before decoding are skipped. The limit is 250,000 entries per archive. Both Windows builds include libarchive and zlib. No separate archive utility is required.
 
 ## Download a set from a website
 

@@ -56,7 +56,7 @@ int main(int argc,char** argv){
     QGuiApplication application(argc,argv);
     QCoreApplication::setOrganizationName("LeonWGal");
     QCoreApplication::setApplicationName("GestArt Ultimate");
-    QCoreApplication::setApplicationVersion("2.0.0");
+    QCoreApplication::setApplicationVersion("2.1.0");
     QQuickStyle::setStyle("Basic");
     QFontDatabase::addApplicationFont(":/assets/fonts/Geist.ttf");
     QFontDatabase::addApplicationFont(":/assets/fonts/GeistMono.ttf");

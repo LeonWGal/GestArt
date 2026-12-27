@@ -10,7 +10,7 @@ if(!$Version){$match=[regex]::Match((Get-Content -LiteralPath (Join-Path $projec
 if($Version -notmatch '^\d+\.\d+\.\d+$'){throw 'Invalid release version'}
 $icon=Join-Path $projectRoot 'assets/app-icon.ico'
 if(!(Test-Path -LiteralPath $icon)){throw 'Application icon not found'}
-foreach($required in @('bin/GestArtUltimate.exe','bin/Qt6Core.dll','bin/QtWebEngineProcess.exe','resources/icudtl.dat','LICENSE','THIRD_PARTY_NOTICES.md')){
+foreach($required in @('bin/GestArtUltimate.exe','bin/archive.dll','bin/Qt6Core.dll','bin/QtWebEngineProcess.exe','resources/icudtl.dat','LICENSE','THIRD_PARTY_NOTICES.md')){
     if(!(Test-Path -LiteralPath (Join-Path $releaseRoot $required))){throw ('Missing release file: '+$required)}
 }
 foreach($privatePath in @('data','GestArtUltimate-data','browser','test-data','settings.json','gestart.sqlite')){

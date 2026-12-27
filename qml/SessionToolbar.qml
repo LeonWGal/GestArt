@@ -33,8 +33,8 @@ GlassPanel {
             IconButton {objectName:"sessionResetButton";Layout.fillWidth:true;Layout.minimumWidth:24;Layout.preferredHeight:root.buttonSize;iconName:"image-reset";hint:Theme.t("Reset image")+" · Backspace";onClicked:{app.resetEffects();root.resetRequested()}}
             IconButton {objectName:"sessionFitButton";Layout.fillWidth:true;Layout.minimumWidth:24;Layout.preferredHeight:root.buttonSize;iconName:root.actualSize?"fit-image":"scan";hint:root.actualSize?Theme.t("Fit")+" · Ctrl+0":"100% · Ctrl+1";emphasized:true;toggle:true;selected:root.actualSize;onClicked:root.fitRequested()}
             IconButton {objectName:"sessionCopyButton";Layout.fillWidth:true;Layout.minimumWidth:24;Layout.preferredHeight:root.buttonSize;iconName:"copy";hint:Theme.t("Copy image to clipboard")+" · Ctrl+C / C";onClicked:app.copyImage()}
-            IconButton {objectName:"sessionOpenButton";Layout.fillWidth:true;Layout.minimumWidth:24;Layout.preferredHeight:root.buttonSize;iconName:"external-link";hint:Theme.t("Open file")+" · O";onClicked:app.openCurrentFile()}
-            IconButton {objectName:"sessionDeleteButton";Layout.fillWidth:true;Layout.minimumWidth:24;Layout.preferredHeight:root.buttonSize;iconName:"trash-2";hint:Theme.t("Move to trash")+" · Delete";danger:true;onClicked:root.deleteRequest()}
+            IconButton {objectName:"sessionOpenButton";visible:!app.archiveMember;Layout.fillWidth:true;Layout.minimumWidth:24;Layout.preferredHeight:root.buttonSize;iconName:"external-link";hint:Theme.t("Open file")+" · O";onClicked:app.openCurrentFile()}
+            IconButton {objectName:"sessionDeleteButton";visible:!app.archiveMember;Layout.fillWidth:true;Layout.minimumWidth:24;Layout.preferredHeight:root.buttonSize;iconName:"trash-2";hint:Theme.t("Move to trash")+" · Delete";danger:true;onClicked:root.deleteRequest()}
         }
     }
 }

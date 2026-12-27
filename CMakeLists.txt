@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.24)
-project(GestArtUltimate VERSION 2.0.0 LANGUAGES CXX)
+project(GestArtUltimate VERSION 2.1.0 LANGUAGES CXX)
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_AUTOMOC ON)
@@ -17,7 +17,7 @@ qt_standard_project_setup(REQUIRES 6.8)
 qt_add_executable(GestArtUltimate WIN32 MACOSX_BUNDLE
   src/main.cpp src/media/download_queue.cpp src/media/download_queue.h src/media/online_sources.cpp src/media/online_sources.h src/app/controller.cpp src/app/controller.h
   src/qa/polish_checks.cpp src/qa/polish_checks.h
-  src/media/catalog.cpp src/media/catalog.h
+  src/media/archives.cpp src/media/catalog.cpp src/media/catalog.h
   src/media/collections.cpp src/media/collections.h
   src/media/image_provider.cpp src/media/image_provider.h
   src/storage/store.cpp src/storage/store.h
@@ -25,6 +25,10 @@ qt_add_executable(GestArtUltimate WIN32 MACOSX_BUNDLE
   src/ui/localization.cpp src/ui/localization.h src/ui/themes.cpp src/ui/themes.h)
 if(WIN32)
   target_sources(GestArtUltimate PRIVATE assets/version.rc)
+  set(GESTART_ARCHIVE_DLL "${CMAKE_CURRENT_SOURCE_DIR}/.deps/archive/bin/archive.dll" CACHE FILEPATH "Optional x64 libarchive runtime")
+  if(EXISTS "${GESTART_ARCHIVE_DLL}")
+    install(FILES "${GESTART_ARCHIVE_DLL}" DESTINATION bin RENAME archive.dll)
+  endif()
   target_include_directories(GestArtUltimate PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/assets")
   target_link_libraries(GestArtUltimate PRIVATE user32)
 endif()
@@ -114,7 +118,7 @@ if(BUILD_TESTING)
   target_link_libraries(session_tests PRIVATE gestart_domain)
   add_test(NAME session_rules COMMAND session_tests)
   qt_add_executable(integration_tests tests/integration_tests.cpp
-    src/media/catalog.cpp src/media/catalog.h src/media/collections.cpp src/media/collections.h src/media/image_provider.cpp src/media/image_provider.h
+    src/media/archives.cpp src/media/catalog.cpp src/media/catalog.h src/media/collections.cpp src/media/collections.h src/media/image_provider.cpp src/media/image_provider.h
     src/storage/store.cpp src/storage/store.h src/storage/practice_stats.cpp src/storage/practice_stats.h src/ui/themes.cpp src/ui/themes.h src/ui/localization.cpp src/ui/localization.h)
   qt_add_resources(integration_tests "test_themes" PREFIX "/" FILES assets/themes.json assets/icons/home.svg)
   file(GLOB LOCALE_TEST_ASSETS CONFIGURE_DEPENDS RELATIVE "${CMAKE_CURRENT_SOURCE_DIR}"

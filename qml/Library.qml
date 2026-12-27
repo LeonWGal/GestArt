@@ -23,7 +23,7 @@ Item {
                     LobeMenuItem {text:Theme.t("Online viewing");onTriggered:root.onlineSources()}
                     LobeMenuItem {text:Theme.t("Saved sets");onTriggered:root.savedSets()}
                     LobeMenuItem {text:Theme.t("Download references");onTriggered:root.downloader()}
-                    LobeMenuItem {text:Theme.t("Select images");onTriggered:root.addFiles()}
+                    LobeMenuItem {text:Theme.t("Select images")+" · ZIP / RAR";onTriggered:root.addFiles()}
                     LobeMenuItem {text:Theme.t("Manage collections");onTriggered:root.manageCollections()}
                     LobeMenuItem {visible:app.canUndoCollectionRemoval;text:Theme.t("Undo removal");onTriggered:app.undoCollectionRemoval()}
                 }

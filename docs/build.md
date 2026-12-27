@@ -43,6 +43,11 @@ python -m aqt install-qt windows desktop 6.8.3 win64_msvc2022_64 `
 Скрипт приложения конфигурирует CMake, собирает Release, запускает CTest
 и размещает программу с библиотеками в `release`.
 
+При сборке Windows с `-Package` скрипт собирает libarchive 3.8.12 и zlib 1.4
+из исходников с проверкой SHA-256, если нет `.deps/archive/bin/archive.dll`.
+Для автономной сборки заранее положите туда x64 DLL со встроенной zlib.
+Для Linux и macOS установите системную libarchive с поддержкой ZIP и RAR.
+
 Успешная проверка заканчивается `100% tests passed`. Откройте
 `release/Start.cmd` и убедитесь, что появляется главная страница.
 
@@ -62,9 +67,9 @@ python -m aqt install-qt windows desktop 6.8.3 win64_msvc2022_64 `
 
 В `dist` появляются:
 
-- `GestArt-Ultimate-1.8.5-windows-x64-portable.exe` — загрузочный EXE с ZIP
+- `GestArt-Ultimate-2.1.0-windows-x64-portable.exe` — загрузочный EXE с ZIP
   внутри, проверкой SHA-256 и запуском Qt-приложения.
-- `GestArt-Ultimate-1.8.5-windows-x64-portable.zip` — программа с библиотеками,
+- `GestArt-Ultimate-2.1.0-windows-x64-portable.zip` — программа с библиотеками,
   `Start.cmd`, лицензиями, документацией и `portable.flag`.
 - `SHA256SUMS.txt` — контрольные суммы EXE и ZIP.
 

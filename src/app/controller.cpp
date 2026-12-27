@@ -213,7 +213,7 @@ void Controller::importOnlineCollection(const QString& folder,const QString& nam
 void Controller::appendSources(const QStringList& paths){
     QStringList files;
     for(const auto& source:paths){if(source.trimmed().isEmpty())continue;const QFileInfo info(source);const QString path=info.absoluteFilePath();
-        if(info.isDir()){auto item=makeCollection({path},"folder",info.fileName().isEmpty()?path:info.fileName());bool found=false;
+        if(info.isDir() || Archives::isContainer(path)){auto item=makeCollection({path},info.isDir()?"folder":"files",info.fileName().isEmpty()?path:info.fileName());bool found=false;
             for(auto& existing:collections_)if(existing.toMap().value("id")==item.value("id")){auto value=existing.toMap();value["selected"]=true;existing=value;found=true;break;}
             if(!found)collections_.append(item);
         }else files.append(path);
@@ -515,10 +515,10 @@ void Controller::copyImage(bool effects){
             QGuiApplication::clipboard()->setImage(image);notify(i18n_->s("Image copied to clipboard"));});
     });
 }
-void Controller::openCurrentFile(){if(!currentPath_.isEmpty()&&!QDesktopServices::openUrl(QUrl::fromLocalFile(currentPath_)))notify(i18n_->s("Cannot open file"));}
+void Controller::openCurrentFile(){if(!archiveMember()&&!currentPath_.isEmpty()&&!QDesktopServices::openUrl(QUrl::fromLocalFile(currentPath_)))notify(i18n_->s("Cannot open file"));}
 void Controller::openDataFolder(){if(!QDesktopServices::openUrl(QUrl::fromLocalFile(dataDirectory_)))notify(i18n_->s("Cannot open data folder"));}
 void Controller::trashCurrent(){
-    if(currentPath_.isEmpty())return;const QString path=currentPath_;
+    if(archiveMember() || currentPath_.isEmpty())return;const QString path=currentPath_;
     actionPool_.start([this,path]{
         const bool moved=QFile::moveToTrash(path);
         QMetaObject::invokeMethod(this,[this,path,moved]{

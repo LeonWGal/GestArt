@@ -8,6 +8,8 @@ own licenses:
 | Component | License | Source |
 | --- | --- | --- |
 | Qt 6.8.3 runtime modules | LGPL-3.0, with third-party components under their own licenses | https://download.qt.io/official_releases/qt/6.8/6.8.3/single/ |
+| libarchive 3.8.12 | BSD and other permissive licenses, see `licenses/libarchive.txt` | https://github.com/libarchive/libarchive/tree/v3.8.12 |
+| zlib 1.4 | zlib, see `licenses/zlib.txt` | https://github.com/madler/zlib/tree/v1.4 |
 | libheif 1.23.6 | LGPL-3.0 | https://github.com/strukturag/libheif/tree/v1.23.6 |
 | libde265 1.1.3 | LGPL-3.0 | https://github.com/strukturag/libde265/tree/v1.1.3 |
 | FFmpeg n7.1 (Qt media backend) | LGPL-2.1-or-later and permissive licenses for included code | https://github.com/FFmpeg/FFmpeg/tree/n7.1 |

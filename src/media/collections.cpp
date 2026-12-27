@@ -1,4 +1,5 @@
 #include "collections.h"
+#include "archives.h"
 #include <QDir>
 #include <QSet>
 #include <QCryptographicHash>
@@ -42,7 +43,7 @@ QStringList collectionPaths(const QVariantList& collections,bool selectedOnly) {
     return result;
 }
 bool pathInSources(const QString& path,const QStringList& sources) {
-    const QString key=pathKey(path);
+    const QString key=pathKey(Archives::container(path));
     for(const auto& source:sources){const QString root=pathKey(source);const QString prefix=root.endsWith('/')?root:root+'/';
         if(key==root || key.startsWith(prefix))return true;}
     return false;
