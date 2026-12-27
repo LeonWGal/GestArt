@@ -1,25 +1,28 @@
-# GestArt Ultimate
+<h1 align="center">GestArt Ultimate</h1>
+<p align="center">Таймер для набросков под Windows. Выберите референсы и задайте время на каждый рисунок.</p>
+<p align="center">
+  <a href="https://github.com/LeonWGal/GestArt/releases/download/ultimate-v2.1.2/GestArt-Ultimate-2.1.2-windows-x64-portable.exe"><img src="assets/readme/exe-ru.svg" height="42" alt="Скачать EXE"></a>
+  <a href="https://github.com/LeonWGal/GestArt/releases/download/ultimate-v2.1.2/GestArt-Ultimate-2.1.2-windows-x64-portable.zip"><img src="assets/readme/zip-ru.svg" height="42" alt="Скачать ZIP"></a>
+  <a href="https://github.com/LeonWGal/GestArt/releases/tag/ultimate-v2.1.2"><img src="assets/readme/version.svg" height="42" alt="Что нового 2.1.2"></a>
+  <a href="https://github.com/LeonWGal/GestArt/releases/download/ultimate-v2.1.2/SHA256SUMS.txt"><img src="assets/readme/checksums.svg" height="42" alt="SHA-256"></a>
+</p>
+<p align="center">Windows x64 &nbsp;·&nbsp; <a href="README.md">English</a> &nbsp;·&nbsp; <strong>Русский</strong></p>
 
-[English](README.md) · **Русский**
+https://github.com/user-attachments/assets/33101459-1ab2-4c20-86c8-7ea8b00d103d
 
-GestArt — таймер для рисования по фотографиям. Откройте папку с референсами или скачайте сет. Задайте время на каждый рисунок, и GestArt будет менять позы автоматически.
+<p align="center"><a href="https://github.com/LeonWGal/GestArt/releases/download/ultimate-v2.1.2/GestArt-Ultimate-2.1.2-Tour.mp4">Скачать в Full HD</a> &nbsp;·&nbsp; 1:12 &nbsp;·&nbsp; Английские субтитры &nbsp;·&nbsp; Фото Grafit Studio</p>
 
-**Windows x64** · [Скачать EXE](https://github.com/LeonWGal/GestArt/releases/download/ultimate-v2.1.2/GestArt-Ultimate-2.1.2-windows-x64-portable.exe) · [Скачать ZIP](https://github.com/LeonWGal/GestArt/releases/download/ultimate-v2.1.2/GestArt-Ultimate-2.1.2-windows-x64-portable.zip) · [Что нового в 2.1.2](https://github.com/LeonWGal/GestArt/releases/tag/ultimate-v2.1.2)
-
-https://github.com/user-attachments/assets/4bcab5a0-ab27-4c39-af9e-6cbf271194e1
-
-[Ролик в Full HD](https://github.com/LeonWGal/GestArt/releases/download/ultimate-v2.1.2/GestArt-Ultimate-2.1.2-Promo.mp4) · 40 секунд · английские субтитры · фото Grafit Studio
 
 ## Первый запуск
 
-Обе сборки работают без установки на Windows 10 версии 1809 и новее, а также на Windows 11.
+Обе сборки работают без установки на Windows 10 (1809 и новее) и Windows 11.
 
-- **EXE** сохраните в папку, куда можно записывать файлы, и запустите. Для запуска нужен .NET Framework 4.8 или новее.
-- **ZIP** распакуйте целиком и откройте `Start.cmd`. Для этой сборки .NET не нужен.
+| Сборка | Как запустить | Где хранятся настройки и загрузки |
+| --- | --- | --- |
+| **EXE** | Откройте скачанный файл. Нужен .NET Framework 4.8 или новее. | `GestArtUltimate-data` рядом с EXE |
+| **ZIP** | Распакуйте архив целиком и запустите `Start.cmd`. | `data` в распакованной папке |
 
-При обновлении сохраните папку с настройками, историей и загрузками. У EXE это `GestArtUltimate-data` рядом с программой, у ZIP — `data` в распакованной папке.
-
-[Контрольные суммы SHA-256](https://github.com/LeonWGal/GestArt/releases/download/ultimate-v2.1.2/SHA256SUMS.txt) · [Перенос данных и обновление](docs/portable.md)
+При обновлении сохраните папку с данными, чтобы не потерять историю и сеты. [Как перенести данные](docs/portable.md)
 
 ## Десять набросков за пять минут
 
@@ -27,11 +30,11 @@ https://github.com/user-attachments/assets/4bcab5a0-ab27-4c39-af9e-6cbf271194e1
 2. Задайте **30 секунд** на изображение и **10 рисунков**.
 3. Нажмите **Начать сессию**. Отсчёт начнётся, когда появится первая фотография.
 
-Нажмите **Пробел**, чтобы задержаться на позе. **G** накладывает сетку для проверки пропорций, **H** отражает изображение, а **B** убирает цвет, чтобы было проще сравнить свет и тень.
+Нажмите <kbd>Пробел</kbd>, чтобы задержаться на позе. Включите сетку для проверки пропорций (<kbd>G</kbd>), отразите позу по горизонтали (<kbd>H</kbd>) или уберите цвет (<kbd>B</kbd>), чтобы сравнить свет и тень. Эффекты можно сочетать. <kbd>Backspace</kbd> вернёт исходный вид.
 
 | Коллекции | Сетка и чёрно-белый режим |
 | --- | --- |
-| ![Выбор референсов в коллекции](assets/screenshots/collections.jpg) | ![Сетка поверх чёрно-белого референса](assets/screenshots/session-tools.jpg) |
+| ![Выбор референсов в коллекции](assets/readme/library-ru.jpg) | ![Сетка поверх чёрно-белого референса](assets/readme/grid.jpg) |
 
 Для длинных сессий можно запланировать перерывы. В разделе **Практика** видно, сколько времени вы рисовали и сколько набросков сделали за день. Цель можно задать в минутах или в рисунках.
 
@@ -87,14 +90,13 @@ GestArt открывает JPEG, PNG, BMP, GIF, WebP, TIFF, ICO, SVG и HEIC/HEI
 
 </details>
 
-## Оформление
+## Оформление и языки
 
-В разделе **Настройки → Оформление** можно выбрать светлую или тёмную тему, настроить оттенок фона и цвет кнопок. Для панелей поверх рисунка можно изменить прозрачность и размытие или выключить эффект стекла.
+По умолчанию в GestArt включена тёмная тема с акцентом **Lime**. В разделе **Настройки → Оформление** можно сменить язык, выбрать тему и оттенок фона, настроить размытие и прозрачность панелей. На арабском интерфейс отображается справа налево.
 
-| Тёмная тема · Сланец | Светлая тема · Слоновая кость |
+| Тёмная тема | Светлая тема |
 | --- | --- |
-| ![Панель поверх референса · Холодный сланец · Lime](assets/screenshots/studio-ru-dark.png) | ![Панель поверх референса · Слоновая кость · Blue](assets/screenshots/studio-ru-light.png) |
-| ![Настройки оформления · Холодный сланец · Lime](assets/screenshots/glass-ru-dark.png) | ![Настройки оформления · Слоновая кость · Blue](assets/screenshots/glass-ru-light.png) |
+| ![Тёмная тема · Lime](assets/readme/dark-ru.jpg) | ![Светлая тема · Lime](assets/readme/light-ru.jpg) |
 
 <details>
 <summary>Все 22 языка интерфейса</summary>
@@ -108,7 +110,7 @@ GestArt открывает JPEG, PNG, BMP, GIF, WebP, TIFF, ICO, SVG и HEIC/HEI
 
 </details>
 
-## Документация
+## О проекте
 
 [Управление и сессии](docs/interface.md) · [История изменений](CHANGELOG.md) · [Сборка](docs/build.md) · [Архитектура](docs/architecture.md) · [Участие в разработке](CONTRIBUTING.md)
 

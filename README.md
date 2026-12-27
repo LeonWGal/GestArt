@@ -1,25 +1,28 @@
-# GestArt Ultimate
+<h1 align="center">GestArt Ultimate</h1>
+<p align="center">Timed drawing practice for Windows. Choose your references and set the time for each sketch.</p>
+<p align="center">
+  <a href="https://github.com/LeonWGal/GestArt/releases/download/ultimate-v2.1.2/GestArt-Ultimate-2.1.2-windows-x64-portable.exe"><img src="assets/readme/exe-en.svg" height="42" alt="Download EXE"></a>
+  <a href="https://github.com/LeonWGal/GestArt/releases/download/ultimate-v2.1.2/GestArt-Ultimate-2.1.2-windows-x64-portable.zip"><img src="assets/readme/zip-en.svg" height="42" alt="Download ZIP"></a>
+  <a href="https://github.com/LeonWGal/GestArt/releases/tag/ultimate-v2.1.2"><img src="assets/readme/version.svg" height="42" alt="Release notes 2.1.2"></a>
+  <a href="https://github.com/LeonWGal/GestArt/releases/download/ultimate-v2.1.2/SHA256SUMS.txt"><img src="assets/readme/checksums.svg" height="42" alt="SHA-256"></a>
+</p>
+<p align="center">Windows x64 &nbsp;·&nbsp; <strong>English</strong> &nbsp;·&nbsp; <a href="README.ru.md">Русский</a></p>
 
-**English** · [Русский](README.ru.md)
+https://github.com/user-attachments/assets/33101459-1ab2-4c20-86c8-7ea8b00d103d
 
-GestArt is a timer for figure drawing. Choose a folder of photos or a downloaded set, then set the time per sketch. GestArt advances to the next pose automatically.
+<p align="center"><a href="https://github.com/LeonWGal/GestArt/releases/download/ultimate-v2.1.2/GestArt-Ultimate-2.1.2-Tour.mp4">Download in Full HD</a> &nbsp;·&nbsp; 1:12 &nbsp;·&nbsp; English captions &nbsp;·&nbsp; Photos by Grafit Studio</p>
 
-**Windows x64** · [Download EXE](https://github.com/LeonWGal/GestArt/releases/download/ultimate-v2.1.2/GestArt-Ultimate-2.1.2-windows-x64-portable.exe) · [Download ZIP](https://github.com/LeonWGal/GestArt/releases/download/ultimate-v2.1.2/GestArt-Ultimate-2.1.2-windows-x64-portable.zip) · [What's new in 2.1.2](https://github.com/LeonWGal/GestArt/releases/tag/ultimate-v2.1.2)
 
-https://github.com/user-attachments/assets/4bcab5a0-ab27-4c39-af9e-6cbf271194e1
+## Getting started
 
-[Full HD video](https://github.com/LeonWGal/GestArt/releases/download/ultimate-v2.1.2/GestArt-Ultimate-2.1.2-Promo.mp4) · 40 seconds · English captions · Photography by Grafit Studio
+Both builds run without installation on Windows 10 (1809 or later) and Windows 11.
 
-## First launch
+| Build | How to start | Settings and downloads |
+| --- | --- | --- |
+| **EXE** | Run the downloaded file. Requires .NET Framework 4.8 or later. | `GestArtUltimate-data` beside the EXE |
+| **ZIP** | Extract the whole archive and run `Start.cmd`. | `data` inside the extracted folder |
 
-Both portable builds run on Windows 10 (1809 or later) and Windows 11. Neither needs installation.
-
-- **EXE** — Save the file in a writable folder and open it. The launcher requires .NET Framework 4.8 or later.
-- **ZIP** — Extract the entire archive and run `Start.cmd`. Choose this build if you don't have .NET.
-
-When updating, keep the folder that holds your settings, history and downloads. The EXE uses `GestArtUltimate-data` beside the executable. The ZIP uses `data` inside the extracted folder.
-
-[SHA-256 checksums](https://github.com/LeonWGal/GestArt/releases/download/ultimate-v2.1.2/SHA256SUMS.txt) · [Portable setup and updates (Russian)](docs/portable.md)
+Keep your data folder when updating to preserve your history and saved sets. [Moving your data (Russian)](docs/portable.md)
 
 ## Ten sketches in five minutes
 
@@ -27,11 +30,11 @@ When updating, keep the folder that holds your settings, history and downloads. 
 2. Set the timer to **30 seconds** per image and the session length to **10 studies**.
 3. Click **Start session**. The countdown begins when the first photo appears.
 
-Press **Space** to spend more time on a pose. Use **G** to check proportions against a grid, **H** to mirror the pose, or **B** to study light and shadow in grayscale.
+Press <kbd>Space</kbd> to pause. Check proportions with the grid (<kbd>G</kbd>), mirror the pose (<kbd>H</kbd>) or study light and shadow in grayscale (<kbd>B</kbd>). Combine tools freely and press <kbd>Backspace</kbd> to reset the view.
 
 | Collections | Grid and grayscale |
 | --- | --- |
-| ![Choosing references from a collection](assets/screenshots/collections.jpg) | ![A grid over a grayscale reference](assets/screenshots/session-tools.jpg) |
+| ![Choosing references from a collection](assets/readme/library-en.jpg) | ![A grid over a grayscale reference](assets/readme/grid.jpg) |
 
 For longer sessions, you can schedule breaks. The **Practice** page tracks time spent drawing and studies completed each day. Set a daily goal in minutes or sketches.
 
@@ -87,14 +90,13 @@ The limit is 250,000 entries per archive. GestArt skips nested archives, encrypt
 
 </details>
 
-## Appearance
+## Appearance and languages
 
-In **Settings → Appearance**, choose a light or dark theme, a background tone and an accent color. You can adjust the opacity and blur of the panels over your reference or turn off the glass effect.
+GestArt opens in dark mode with a **Lime** accent. In **Settings → Appearance**, choose a language, switch themes, adjust the background tone or change the blur and opacity of the session controls. Arabic uses a right-to-left layout.
 
-| Dark · Cool slate | Light · Ivory |
+| Dark | Light |
 | --- | --- |
-| ![Controls over the reference · Cool slate · Lime](assets/screenshots/studio-en-dark.png) | ![Controls over the reference · Ivory · Blue](assets/screenshots/studio-en-light.png) |
-| ![Appearance settings · Cool slate · Lime](assets/screenshots/glass-en-dark.png) | ![Appearance settings · Ivory · Blue](assets/screenshots/glass-en-light.png) |
+| ![Dark · Lime](assets/readme/dark-en.jpg) | ![Light · Lime](assets/readme/light-en.jpg) |
 
 <details>
 <summary>All 22 interface languages</summary>
@@ -108,7 +110,7 @@ Some translations are machine-generated. Missing translations appear in English.
 
 </details>
 
-## Documentation
+## Project
 
 [Session controls (Russian)](docs/interface.md) · [Changelog](CHANGELOG.md) · [Build from source](docs/build.md) · [Architecture](docs/architecture.md) · [Contributing](CONTRIBUTING.md)
 

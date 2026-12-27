@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="154" height="42" viewBox="0 0 154 42" role="img" aria-label="Скачать ZIP">
+  <rect x=".5" y=".5" width="153" height="41" rx="20.5" fill="#303234" stroke="#4D5052"/>
+  <path d="M3 5h18v4H3z M5 9v11h14V9 M10 13h4" transform="translate(16 11) scale(.83)" fill="none" stroke="#FAFAFA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="44" y="26" fill="#FAFAFA" font-family="Segoe UI,Arial,sans-serif" font-size="15" font-weight="600">Скачать ZIP</text>
+</svg>
