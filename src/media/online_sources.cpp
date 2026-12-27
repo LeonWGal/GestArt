@@ -192,7 +192,7 @@ void OnlineSources::request(const QUrl& url,Callback done,const QJsonObject* bod
             parts->received+=data.size();
             if(parts->received<total){
                 // Bound concurrency per image, even for very large packs.
-                const int parallelism=start==0 && activeImages_==1?4:1;
+                const int parallelism=start==0?std::clamp(6/std::max(1,activeImages_),1,4):1;
                 for(int i=0;i<parallelism && parts->next<total;++i){
                     const auto offset=parts->next;
                     parts->next+=chunk;
