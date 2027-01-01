@@ -8,6 +8,11 @@ private slots:
     void cachedProkoCatalogKeepsTheAnonymousSession();
     void partialPacksCanResumeAfterRestart();
     void prokoEntirePackReadsEveryPage();
+    void prokoRetriesStalledRange();
+    void prokoWaitsForOutstandingPages();
+    void prokoCheckpointValidatesIdentity();
+    void prokoLongTransfersSlowDown();
+    void prokoConcurrentRangesPreserveBytes();
     void prokoDenialStopsPackAndKeepsCompletedImages();
     void randomSourcesRejectEntirePack();
     void savedSetsAreDiscoveredWithoutQueueHistory();

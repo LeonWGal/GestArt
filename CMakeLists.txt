@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.24)
-project(GestArtUltimate VERSION 2.1.2 LANGUAGES CXX)
+project(GestArtUltimate VERSION 2.1.3 LANGUAGES CXX)
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_AUTOMOC ON)
@@ -51,7 +51,7 @@ qt_add_qml_module(GestArtUltimate URI GestArt VERSION 1.0
   qml/SettingsSheet.qml qml/ThemePicker.qml qml/LobeMenu.qml qml/LobeMenuItem.qml qml/LobeComboBox.qml qml/LobeSegmented.qml qml/LobeSearch.qml qml/LobeNotice.qml qml/LobeEmpty.qml qml/LobeCheckBox.qml qml/History.qml qml/ValueField.qml
   qml/Home.qml qml/Practice.qml qml/PracticeCalendar.qml qml/MetricCard.qml qml/GoalCard.qml qml/WeekStrip.qml qml/CalendarGrid.qml qml/PracticeChart.qml qml/GlassPanel.qml qml/ImageGrid.qml qml/SessionResult.qml qml/SessionToolbar.qml qml/SessionPopover.qml qml/SessionSetup.qml qml/ActivityStrip.qml)
 file(GLOB_RECURSE ART_ASSETS CONFIGURE_DEPENDS RELATIVE "${CMAKE_CURRENT_SOURCE_DIR}" "assets/*")
-list(FILTER ART_ASSETS EXCLUDE REGEX "^assets/screenshots/")
+list(FILTER ART_ASSETS EXCLUDE REGEX "^assets/(screenshots|readme)/")
 qt_add_resources(GestArtUltimate "art_assets" PREFIX "/" FILES ${ART_ASSETS})
 add_custom_command(OUTPUT "${CMAKE_CURRENT_BINARY_DIR}/grayscale.frag.qsb"
   COMMAND Qt6::qsb --glsl "100es,120,150" --hlsl 50 --msl 12
@@ -103,7 +103,7 @@ else()
 endif()
 install(SCRIPT ${deploy_script})
 install(FILES README.md README.ru.md LICENSE THIRD_PARTY_NOTICES.md CHANGELOG.md CONTRIBUTING.md DESTINATION .)
-install(DIRECTORY assets/screenshots DESTINATION assets)
+install(DIRECTORY assets/screenshots assets/readme DESTINATION assets)
 if(WIN32)
   install(FILES Start.cmd DESTINATION .)
 endif()

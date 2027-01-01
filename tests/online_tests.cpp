@@ -18,7 +18,8 @@ public:
         setRequest(request);setUrl(request.url());setAttribute(QNetworkRequest::HttpStatusCodeAttribute,status);open(QIODevice::ReadOnly);
         if(delay>=0)QTimer::singleShot(delay,this,[this]{complete();});
     }
-    void contentRange(const QByteArray& range){setRawHeader("Content-Range",range);}
+    void cloudFront(){setRawHeader("Server","CloudFront");}
+    void contentRange(const QByteArray& range){setRawHeader("Content-Range",range);setRawHeader("ETag",R"("original")");}
     void abort()override{if(isFinished())return;setAttribute(QNetworkRequest::HttpStatusCodeAttribute,0);setError(OperationCanceledError,"cancelled");complete();}
     qint64 bytesAvailable()const override{return bytes_.size()-offset_+QNetworkReply::bytesAvailable();}
 protected:
@@ -31,12 +32,13 @@ class TestNetwork : public QNetworkAccessManager {
 public:
     int active=0,peak=0,catalogRequests=0,aborted=0;
     bool split=false,badOffset=false;
-    int ranges=0,interruptions=0;
+    int rangeDelay=5,rangeActive=0,rangePeak=0;
+    int ranges=0,interruptions=0,denyRange=-1;
     bool stall=false,slowImages=false;
     int prokoCount=105;
-    bool denyAfterFirst=false;
+    bool blockRepeated=false,temporaryDenial=false,denyAfterFirst=false,slowSecondPage=false,pagedCatalog=false;
     QString firstImage;
-    int imageRequests=0;
+    int imageRequests=0, pagesAtFirstImage=0;
     bool requireProkoCookie=false;
     QHash<QString,int> attempts;
     QByteArray image;
@@ -57,6 +59,7 @@ protected:
         else if(path.endsWith("/sessions"))data="{}";
         else if(path.endsWith("/images")){
             const QUrlQuery query(request.url());const int page=query.queryItemValue("page").toInt();
+            if(page==2&&slowSecondPage)delay=1200;
             const int pageSize=std::min(40,query.queryItemValue("per_page").toInt());QJsonArray refs;
             for(int i=(page-1)*pageSize;i<std::min(page*pageSize,prokoCount);++i)refs.append(QJsonObject{{"image",QJsonObject{{"filename",QString::number(i)},{"download_url","https://files.proko.com/reference/"+QString::number(i)+".png"}}}});
             data=QJsonDocument(QJsonObject{{"data",refs}}).toJson();
@@ -65,9 +68,19 @@ protected:
             QNetworkCookie cookie("session","public-test");cookie.setSecure(true);cookie.setPath("/");
             cookieJar()->setCookiesFromUrl({cookie},QUrl("https://www.proko.com/timer"));
             data=R"({"data":[{"free":true,"id":"pack","title":"Test set","images_count":105}]})";
+            if(pagedCatalog){
+                const int page=QUrlQuery(request.url()).queryItemValue("page").toInt();
+                QJsonArray rows;
+                for(int i=0;i<10;++i){
+                    const int index=(page-1)*10+i;
+                    rows.append(QJsonObject{{"free",index<17},{"id",QString::number(index)},{"title","Pack"},{"images_count",1}});
+                }
+                const QJsonObject paging{{"offset_value",(page-1)*10},{"total_count",963}};
+                data=QJsonDocument(QJsonObject{{"meta",QJsonObject{{"paging",paging}}},{"data",rows}}).toJson();
+            }
         }
         if(isImage){
-            if(++imageRequests==1)firstImage=path;
+            if(++imageRequests==1){firstImage=path;pagesAtFirstImage=attempts.value("/api/timer_tools/test-tool/images");}
             if(denyAfterFirst){
                 status=imageRequests==1?200:403;
                 delay=imageRequests==1?5:50;
@@ -84,13 +97,22 @@ protected:
                 status=206;
                 data=image.mid(first,last-first+1);
                 range="bytes "+QByteArray::number(first+(badOffset?1:0))+"-"+QByteArray::number(last)+"/"+QByteArray::number(image.size());
-                delay=first==12288?100:5;
-                if(first==12288 && interruptions>0){--interruptions;delay=-1;}
+                delay=first==12288?100:rangeDelay;
+                if(ranges==denyRange){status=403;data=temporaryDenial?QByteArray("Too many requests"):QByteArray();range.clear();}
+                if((first==12288 || first==14336) && interruptions>0){--interruptions;delay=-1;}
             }
+        }
+        if(blockRepeated && isImage && !range.isEmpty() && ranges>=2){
+            status=403;data="Request blocked";range.clear();
         }
         if(stall)delay=-1;
         auto* reply=new TestReply(request,data,status,delay,this);
-        if(!range.isEmpty())reply->contentRange(range);
+        if(blockRepeated)reply->cloudFront();
+        if(!range.isEmpty()){
+            reply->contentRange(range);
+            rangePeak=std::max(rangePeak,++rangeActive);
+            connect(reply,&QNetworkReply::finished,this,[this]{--rangeActive;});
+        }
         if(split && isImage && delay<0)QTimer::singleShot(5,reply,&TestReply::abort);
         if(isImage){++active;peak=std::max(peak,active);connect(reply,&QNetworkReply::finished,this,[this,reply]{--active;if(reply->error()==QNetworkReply::OperationCanceledError)++aborted;});}
         if(stall)QTimer::singleShot(0,reply,[reply]{for(auto* timer:reply->findChildren<QTimer*>())timer->start(30);});
@@ -132,12 +154,153 @@ void OnlineTests::partialPacksCanResumeAfterRestart(){
     const auto saved=restored.savedSets().first().toMap();QCOMPARE(saved.value("folder").toString(),folder);QCOMPARE(saved.value("count").toInt(),8);
     QVERIFY(saved.value("fullPack").toBool());QVERIFY(!saved.value("partial").toBool());QCOMPARE(restored.destination(),other.path());
 }
+void OnlineTests::prokoCheckpointValidatesIdentity(){
+    {
+        QTemporaryDir library;
+        for(bool deny:{true,false}){
+            TestNetwork network;
+            network.split=true;
+            network.image.append(QByteArray(120000,'x'));
+            if(deny)network.denyRange=4;
+            OnlineSources source(library.path(),nullptr,&network);
+            source.selectProvider("proko");QTRY_VERIFY(!source.busy());
+            source.importImages("pack",1,true);
+            QTRY_VERIFY_WITH_TIMEOUT(!source.busy(),8000);
+            QCOMPARE(source.completed(),deny?0:1);
+            QCOMPARE(source.error().contains("403"),deny);
+            if(!deny)QCOMPARE(network.ranges,7); // revalidate first, then fetch six missing ranges
+        }
+    }
+    QTemporaryDir dir;
+    const auto path=dir.filePath("file.part");
+    OnlineSources::Parts part;
+    part.total=64;part.validator=R"("original")";part.bytes.resize(64);
+    part.restore(path,"abcd");
+    part.bytes.replace(0,12,"abcdefghijkl");
+    part.prefix=12;
+    part.save();
+    for(const bool changed:{false,true}){
+        OnlineSources::Parts next;
+        next.total=64;next.validator=changed?QByteArray(R"("other")"):part.validator;
+        next.bytes.resize(64);
+        next.restore(path,"abcd");
+        QCOMPARE(next.next,changed?0:12);
+        if(!changed){QCOMPARE(next.bytes.left(12),"abcdefghijkl");QCOMPARE(next.received,8);}
+    }
+    QFile file(path);QVERIFY(file.open(QIODevice::Append));file.write("oops");file.close();
+    OnlineSources::Parts corrupt;
+    corrupt.total=64;corrupt.validator=part.validator;corrupt.bytes.resize(64);
+    corrupt.restore(path,"abcd");QCOMPARE(corrupt.next,0);
+}
+void OnlineTests::prokoLongTransfersSlowDown(){
+    OnlineSources::RangeBudget budget;
+    QCOMPARE(budget.floorMs,475);
+    budget.congested();QCOMPARE(budget.floorMs,712);
+    for(int i=0;i<1023;++i)budget.accepted();
+    QCOMPARE(budget.floorMs,712);
+    budget.accepted();QCOMPARE(budget.floorMs,687);
+    for(int i=0;i<20000;++i)budget.accepted();
+    QCOMPARE(budget.floorMs,400);
+    QTemporaryDir dir;TestNetwork network;
+    network.split=true;network.temporaryDenial=true;network.denyRange=2;
+    network.image.append(QByteArray(30000,'x'));
+    OnlineSources source(dir.path(),nullptr,&network);
+    source.pauseBaseMs_=200;
+    source.selectProvider("proko");QTRY_VERIFY(!source.busy());
+    source.importImages("pack",1,true);
+    QTRY_VERIFY_WITH_TIMEOUT(!source.resumeTime().isEmpty(),3000);
+    QCOMPARE(network.ranges,2);
+    QTRY_VERIFY_WITH_TIMEOUT(!source.busy(),8000);
+    QCOMPARE(source.completed(),1);QCOMPARE(network.ranges,4);
+    QVERIFY(source.resumeTime().isEmpty());
+    for(const bool cancel:{false,true}){
+        QTemporaryDir tmp;TestNetwork blocked;
+        blocked.split=true;blocked.blockRepeated=true;blocked.image=network.image;
+        OnlineSources client(tmp.path(),nullptr,&blocked);
+        client.pauseBaseMs_=200;
+        client.selectProvider("proko");QTRY_VERIFY(!client.busy());
+        client.importImages("pack",1,true);
+        QTRY_VERIFY_WITH_TIMEOUT(!client.resumeTime().isEmpty(),3000);
+        if(cancel){
+            client.cancel();QTest::qWait(400);
+            QCOMPARE(blocked.ranges,2);
+        }else{
+            QTRY_VERIFY_WITH_TIMEOUT(!client.busy(),12000);
+            QVERIFY(client.error().contains("403"));
+            QCOMPARE(client.denialCount_,3);
+        }
+        QVERIFY(client.resumeTime().isEmpty());
+    }
+}
+void OnlineTests::prokoConcurrentRangesPreserveBytes(){
+    QTemporaryDir dir;
+    TestNetwork network;
+    network.split=true;network.rangeDelay=550;
+    network.image.append(QByteArray(300000,'x'));
+    OnlineSources sources(dir.path(),nullptr,&network);
+    QSignalSpy imported(&sources,&OnlineSources::imported);
+    sources.selectProvider("proko");QTRY_VERIFY(!sources.busy());
+    sources.importImages("pack",2,true);
+    QTRY_VERIFY_WITH_TIMEOUT(!sources.busy(),18000);
+    QCOMPARE(sources.completed(),2);
+    QCOMPARE(network.ranges,42);
+    QCOMPARE(network.rangePeak,3);
+    QVERIFY(network.peak<=4);
+    QCOMPARE(imported.size(),1);
+    const QDir folder(imported.first().first().toString());
+    const auto files=folder.entryList({"*.png"},QDir::Files);
+    QCOMPARE(files.size(),2);
+    for(const auto& name:files){
+        QFile file(folder.filePath(name));
+        QVERIFY(file.open(QIODevice::ReadOnly));
+        QCOMPARE(file.readAll(),network.image);
+    }
+}
+void OnlineTests::prokoRetriesStalledRange(){
+    QTemporaryDir dir;
+    TestNetwork network;
+    network.split=true;
+    network.interruptions=1;
+    network.image.append(QByteArray(60000,'x'));
+    OnlineSources sources(dir.path(),nullptr,&network);
+    QSignalSpy imported(&sources,&OnlineSources::imported);
+    sources.selectProvider("proko");QTRY_VERIFY(!sources.busy());
+    sources.importImages("pack",1,true);
+    QTRY_VERIFY_WITH_TIMEOUT(!sources.busy(),12000);
+    QCOMPARE(network.interruptions,0);
+    QCOMPARE(network.ranges,6);
+    QCOMPARE(sources.completed(),1);
+    QCOMPARE(imported.size(),1);
+    const QDir folder(imported.first().first().toString());
+    const auto files=folder.entryList({"*.png"},QDir::Files);
+    QCOMPARE(files.size(),1);
+    QFile file(folder.filePath(files.first()));
+    QVERIFY(file.open(QIODevice::ReadOnly));
+    QCOMPARE(file.readAll(),network.image);
+}
+void OnlineTests::prokoWaitsForOutstandingPages(){
+    QTemporaryDir dir;TestNetwork network;network.slowSecondPage=true;network.prokoCount=9;
+    OnlineSources sources(dir.path(),nullptr,&network);
+    sources.selectProvider("proko");QTRY_VERIFY(!sources.busy());
+    sources.importImages("pack",9,true);
+    QTRY_VERIFY_WITH_TIMEOUT(!sources.busy(),5000);
+    QCOMPARE(sources.completed(),9);
+    QCOMPARE(network.pagesAtFirstImage,1);
+    QCOMPARE(network.attempts.value("/api/timer_tools/test-tool/images"),2);
+}
 void OnlineTests::prokoEntirePackReadsEveryPage(){
+    {
+        QTemporaryDir tmp;TestNetwork catalog;catalog.pagedCatalog=true;
+        OnlineSources source(tmp.path(),nullptr,&catalog);
+        source.selectProvider("proko");QTRY_VERIFY(!source.busy());
+        QCOMPARE(source.sets().size(),17);QCOMPARE(catalog.catalogRequests,2);
+    }
     QTemporaryDir dir;TestNetwork network;OnlineSources sources(dir.path(),nullptr,&network);
     sources.selectProvider("proko");QTRY_VERIFY(!sources.busy());sources.importImages("pack",0,true);
-    QTRY_VERIFY_WITH_TIMEOUT(!sources.busy(),10000);
+    QTRY_VERIFY_WITH_TIMEOUT(!sources.busy(),18000);
     QCOMPARE(sources.requested(),105);QCOMPARE(sources.completed(),105);QVERIFY2(sources.error().isEmpty(),qPrintable(sources.error()));
     QCOMPARE(network.attempts.value("/api/timer_tools/test-tool/images"),14);
+    QCOMPARE(network.pagesAtFirstImage,1);
 }
 void OnlineTests::prokoDenialStopsPackAndKeepsCompletedImages(){
     QTemporaryDir dir;

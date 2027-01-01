@@ -1,10 +1,10 @@
 <h1 align="center">GestArt Ultimate</h1>
 <p align="center">Таймер для набросков под Windows. Выберите референсы и задайте время на каждый рисунок.</p>
 <p align="center">
-  <a href="https://github.com/LeonWGal/GestArt/releases/download/ultimate-v2.1.2/GestArt-Ultimate-2.1.2-windows-x64-portable.exe"><img src="assets/readme/exe-ru.svg" height="42" alt="Скачать EXE"></a>
-  <a href="https://github.com/LeonWGal/GestArt/releases/download/ultimate-v2.1.2/GestArt-Ultimate-2.1.2-windows-x64-portable.zip"><img src="assets/readme/zip-ru.svg" height="42" alt="Скачать ZIP"></a>
-  <a href="https://github.com/LeonWGal/GestArt/releases/tag/ultimate-v2.1.2"><img src="assets/readme/version.svg" height="42" alt="Что нового 2.1.2"></a>
-  <a href="https://github.com/LeonWGal/GestArt/releases/download/ultimate-v2.1.2/SHA256SUMS.txt"><img src="assets/readme/checksums.svg" height="42" alt="SHA-256"></a>
+  <a href="https://github.com/LeonWGal/GestArt/releases/download/ultimate-v2.1.3/GestArt-Ultimate-2.1.3-windows-x64-portable.exe"><img src="assets/readme/exe-ru.svg" height="42" alt="Скачать EXE"></a>
+  <a href="https://github.com/LeonWGal/GestArt/releases/download/ultimate-v2.1.3/GestArt-Ultimate-2.1.3-windows-x64-portable.zip"><img src="assets/readme/zip-ru.svg" height="42" alt="Скачать ZIP"></a>
+  <a href="https://github.com/LeonWGal/GestArt/releases/tag/ultimate-v2.1.3"><img src="assets/readme/version.svg" height="42" alt="Что нового 2.1.3"></a>
+  <a href="https://github.com/LeonWGal/GestArt/releases/download/ultimate-v2.1.3/SHA256SUMS.txt"><img src="assets/readme/checksums.svg" height="42" alt="SHA-256"></a>
 </p>
 <p align="center">Windows x64 &nbsp;·&nbsp; <a href="README.md">English</a> &nbsp;·&nbsp; <strong>Русский</strong></p>
 
@@ -73,7 +73,7 @@ https://github.com/user-attachments/assets/33101459-1ab2-4c20-86c8-7ea8b00d103d
 | --- | --- |
 | ![Фильтры SketchDaily](assets/screenshots/downloads.png) | ![Сохранённые сеты](assets/screenshots/saved-sets.png) |
 
-Если связь прервётся, GestArt повторит запрос с паузой. Если Proko вернёт ошибку 403, подождите и повторите загрузку того же пака в ту же папку. Уже скачанные файлы сохранятся.
+**Как продолжить загрузку с Proko.** После обрыва выберите тот же набор и ту же папку. GestArt пропустит готовые фотографии и докачает файлы, для которых удалось проверить сохранённую часть. При временном ограничении GestArt подождёт и повторит запрос автоматически. Если Proko откажет в доступе, загрузка остановится.
 
 Во встроенном браузере можно заниматься с таймером сайта или смотреть видео на YouTube. Для сетки, отражения и статистики GestArt скачайте сет и запустите его из библиотеки.
 

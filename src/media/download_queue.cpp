@@ -198,19 +198,19 @@ void DownloadQueue::workerChanged(){
         phase_=Phase::Importing;job["status"]="Downloading images";jobs_[current_]=job;emit changed();const auto run=run_;
         QTimer::singleShot(0,this,[this,run,id]{if(running_&&run==run_&&current_>=0){const auto job=jobs_[current_].toMap();worker_.importImages(id,job.value("count").toInt(),job.value("separate").toBool(),job.value("filters").toMap());}});
     }else if(phase_==Phase::Importing){
-        job["completed"]=worker_.completed();job["target"]=worker_.requested();jobs_[current_]=job;emit changed();
+        job["resumeTime"]=worker_.resumeTime();job["completed"]=worker_.completed();job["target"]=worker_.requested();jobs_[current_]=job;emit changed();
         if(!worker_.busy()&&!worker_.importing()&&worker_.completed()==0)finishJob("Failed",worker_.error());
     }
 }
 void DownloadQueue::finishJob(const QString& status,const QString& error){
     if(status=="Failed"&&current_==practiceJob_)practiceJob_=-1;
-    if(current_<0)return;auto job=jobs_[current_].toMap();job["status"]=status;job["error"]=error;jobs_[current_]=job;if(!error.isEmpty())error_=error;
+    if(current_<0)return;auto job=jobs_[current_].toMap();job.remove("resumeTime");job["status"]=status;job["error"]=error;jobs_[current_]=job;if(!error.isEmpty())error_=error;
     phase_=Phase::Idle;emit changed();const auto run=run_;QTimer::singleShot(0,this,[this,run]{if(running_&&run==run_)next();});
 }
 void DownloadQueue::cancel(){
     if(!running_)return;
     practiceJob_=-1;
     ++run_;running_=false;phase_=Phase::Cancelling;worker_.cancel();
-    if(current_>=0){auto job=jobs_[current_].toMap();job["status"]="Stopped";job["completed"]=worker_.completed();jobs_[current_]=job;}
+    if(current_>=0){auto job=jobs_[current_].toMap();job.remove("resumeTime");job["status"]="Stopped";job["completed"]=worker_.completed();jobs_[current_]=job;}
     phase_=Phase::Idle;emit changed();
 }

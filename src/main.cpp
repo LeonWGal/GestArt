@@ -56,7 +56,7 @@ int main(int argc,char** argv){
     QGuiApplication application(argc,argv);
     QCoreApplication::setOrganizationName("LeonWGal");
     QCoreApplication::setApplicationName("GestArt Ultimate");
-    QCoreApplication::setApplicationVersion("2.1.2");
+    QCoreApplication::setApplicationVersion("2.1.3");
     QQuickStyle::setStyle("Basic");
     QFontDatabase::addApplicationFont(":/assets/fonts/Geist.ttf");
     QFontDatabase::addApplicationFont(":/assets/fonts/GeistMono.ttf");
@@ -190,7 +190,21 @@ int main(int argc,char** argv){
             });
         }
         QTimer::singleShot(500,&online,[&]{online.selectProvider(parser.value("online-test"));});
-        QTimer::singleShot(parser.value("online-count")=="0"?7200000:240000,&application,[&]{qWarning("Online QA timed out");application.exit(173);});
+        auto* watchdog=new QTimer(&application);
+        watchdog->setSingleShot(true);
+        watchdog->setInterval(parser.value("online-count")=="0"?7200000:240000);
+        QObject::connect(watchdog,&QTimer::timeout,&application,[&]{qWarning("Online QA timed out");application.exit(173);});
+        // Large packs can run for hours on a connection that requires ranged GETs.
+        if(parser.value("online-count")=="0" && parser.isSet("online-via-queue")){
+            QObject::connect(&downloads,&DownloadQueue::changed,watchdog,[&,watchdog,last=0]() mutable {
+                if(downloads.completed()>last){
+                    last=downloads.completed();
+                    watchdog->start();
+                    qInfo()<<"Online QA: saved"<<last<<"of"<<downloads.requested();
+                }
+            });
+        }
+        watchdog->start();
     }
     if(parser.isSet("online-preview-test")){
         auto started=std::make_shared<bool>(false);

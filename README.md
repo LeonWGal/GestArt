@@ -1,10 +1,10 @@
 <h1 align="center">GestArt Ultimate</h1>
 <p align="center">Timed drawing practice for Windows. Choose your references and set the time for each sketch.</p>
 <p align="center">
-  <a href="https://github.com/LeonWGal/GestArt/releases/download/ultimate-v2.1.2/GestArt-Ultimate-2.1.2-windows-x64-portable.exe"><img src="assets/readme/exe-en.svg" height="42" alt="Download EXE"></a>
-  <a href="https://github.com/LeonWGal/GestArt/releases/download/ultimate-v2.1.2/GestArt-Ultimate-2.1.2-windows-x64-portable.zip"><img src="assets/readme/zip-en.svg" height="42" alt="Download ZIP"></a>
-  <a href="https://github.com/LeonWGal/GestArt/releases/tag/ultimate-v2.1.2"><img src="assets/readme/version.svg" height="42" alt="Release notes 2.1.2"></a>
-  <a href="https://github.com/LeonWGal/GestArt/releases/download/ultimate-v2.1.2/SHA256SUMS.txt"><img src="assets/readme/checksums.svg" height="42" alt="SHA-256"></a>
+  <a href="https://github.com/LeonWGal/GestArt/releases/download/ultimate-v2.1.3/GestArt-Ultimate-2.1.3-windows-x64-portable.exe"><img src="assets/readme/exe-en.svg" height="42" alt="Download EXE"></a>
+  <a href="https://github.com/LeonWGal/GestArt/releases/download/ultimate-v2.1.3/GestArt-Ultimate-2.1.3-windows-x64-portable.zip"><img src="assets/readme/zip-en.svg" height="42" alt="Download ZIP"></a>
+  <a href="https://github.com/LeonWGal/GestArt/releases/tag/ultimate-v2.1.3"><img src="assets/readme/version.svg" height="42" alt="Release notes 2.1.3"></a>
+  <a href="https://github.com/LeonWGal/GestArt/releases/download/ultimate-v2.1.3/SHA256SUMS.txt"><img src="assets/readme/checksums.svg" height="42" alt="SHA-256"></a>
 </p>
 <p align="center">Windows x64 &nbsp;·&nbsp; <strong>English</strong> &nbsp;·&nbsp; <a href="README.ru.md">Русский</a></p>
 
@@ -73,7 +73,7 @@ For longer sessions, you can schedule breaks. The **Practice** page tracks time 
 | --- | --- |
 | ![SketchDaily filters](assets/screenshots/downloads.png) | ![Saved sets](assets/screenshots/saved-sets.png) |
 
-If a transfer stalls, GestArt waits and retries. If Proko returns HTTP 403, wait and retry the same pack in the same folder. GestArt keeps completed files.
+**Resuming a Proko download.** If the connection drops, select the same pack and folder again. GestArt keeps completed photos and resumes partial files when it can verify them. Temporary rate limits trigger an automatic pause and retry. If Proko denies access, the download stops.
 
 Use **Online viewing** to practice with a website's timer or watch YouTube videos. To use GestArt's grid, mirroring and practice history, download a set and start it from **Saved sets**.
 

@@ -7,11 +7,13 @@
 #include <QJsonArray>
 #include <QVariantList>
 #include <QUrl>
+#include <algorithm>
 #include <functional>
 #include <memory>
 #include <QSet>
 #include <QTimer>
 #include <QElapsedTimer>
+#include <QDeadlineTimer>
 #include <QDateTime>
 
 class OnlineSources : public QObject {
@@ -36,6 +38,7 @@ public:
     bool importing()const{return importing_;}
     int completed()const{return completed_;}
     int requested()const{return requested_;}
+    QString resumeTime() const {return resumeTime_;}
     QString error()const{return error_;}
     Q_INVOKABLE void selectProvider(const QString& id,bool refresh=false);
     Q_INVOKABLE void importImages(const QString& setId,int count,bool separateCollection=false,const QVariantMap& filters={});
@@ -64,11 +67,39 @@ private:
         QByteArray bytes,validator;
         qint64 total=-1,next=0,received=0;
         bool finished=false;
+        QString checkpoint;
+        QByteArray identity;
+        QHash<qint64,qint64> pending;
+        qint64 prefix=0,saved=0;
+        void restore(const QString& path,const QByteArray& first);
+        void save() const;
     };
+    QList<std::weak_ptr<Parts>> activeParts_;
     QSet<QString> segmentedHosts_;
+    friend class OnlineTests;
+    // Use measured sustained throughput instead of an initial burst. Reduce
+    // request frequency on congestion, recover only after a long clean run.
+    struct RangeBudget {
+        int floorMs=475,clean=0;
+        void congested(){clean=0;floorMs=std::min(1600,floorMs*3/2);}
+        void accepted(){
+            if(++clean>=1024){floorMs=std::max(400,floorMs-25);clean=0;}
+        }
+    } prokoBudget_;
+    int pauseBaseMs_=15*60*1000,denialCount_=0,acceptedSincePause_=0;
+    QString resumeTime_;
+    QTimer resumeTimer_;
     QElapsedTimer prokoRangeClock_;
+    QTimer rangeTimer_;
+    QList<std::function<void()>> rangeRequests_;
+    void dispatchRange();
+    QDeadlineTimer prokoCooldown_;
+    int prokoIntervalMs_=250,prokoSuccesses_=0;
+    bool prokoPaging_=false;
+    QSet<QString> prokoIds_;
+    QMultiHash<QString,QString> prokoFiles_;
     void fetchPoseUrls(QJsonArray files,int offset);
-    void request(const QUrl& url,Callback done,const QJsonObject* body=nullptr,bool image=false,int attempt=0,bool head=false,std::shared_ptr<Parts> parts={},qint64 start=0);
+    void request(const QUrl& url,Callback done,const QJsonObject* body=nullptr,bool image=false,int attempt=0,bool head=false,std::shared_ptr<Parts> parts={},qint64 start=0,bool scheduled=false);
     void abortRequests();
     void imageDone();
     void cacheSets();
